@@ -6,12 +6,7 @@ import requests, os, json, re, ast
 from dotenv import load_dotenv
 import traceback
 from typing import Dict, Any
-
-
-class OutputSignal(BaseModel):
-    signal: Literal["bullish", "bearish", "neutral"]
-    confidence: float
-    reasoning: str
+from data.models import OutputSignal
 
 
 def clean_and_parse_json(content: str) -> Dict[Any, Any]:

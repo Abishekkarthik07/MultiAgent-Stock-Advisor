@@ -38,6 +38,7 @@ from agents.ai_agents.peter_lynch import PeterLynchAgent
 from agents.ai_agents.warren_buffett import WarrenBuffettAgent
 
 from agents.risk_manager import RiskManagementAgent
+from agents.portfolio_manager import PortfolioManager
 
 
 def preload_cache(tickers):
@@ -75,17 +76,24 @@ def main():
     # agent = SentimentAgent(end_date="2024-06-13")
     # agent = ValuationAgent(end_date="2024-06-13")
     # agent = TechnicalAgent(start_date="2024-01-13", end_date="2024-06-13")
+
     # agent = BenGrahamAgent(end_date="2024-06-13")
     # agent = CharlieMungerAgent(end_date="2024-06-13")
     # agent = PeterLynchAgent(end_date="2024-06-13")
     # agent = WarrenBuffettAgent(end_date="2024-06-13")
-    agent = RiskManagementAgent(start_date="2024-01-01", end_date="2024-12-31")
+
+    # agent = RiskManagementAgent(start_date="2024-01-01", end_date="2024-12-31")
+
+    agent = PortfolioManager(
+        start_date="2024-01-01", end_date="2024-12-31", tickers=tickers
+    )
 
     # Analyze tickers
     results = agent.analyze(tickers)
     print("Analysis Results:")
-    for ticker, analysis in results.items():
-        print(f"  {ticker}: {analysis}")
+    print(results)
+    # for ticker, analysis in results.items():
+    #    print(f"  {ticker}: {analysis}")
 
 
 main()

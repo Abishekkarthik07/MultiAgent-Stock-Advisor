@@ -7,7 +7,8 @@ from tools.api import (
 )
 from langchain_core.prompts import ChatPromptTemplate
 import json
-from tools.llm import call_deepseek, OutputSignal
+from tools.llm import call_deepseek
+from data.models import OutputSignal
 
 
 class CharlieMungerAgent:

@@ -1,4 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from typing_extensions import Literal
+
+
+class OutputSignal(BaseModel):
+    signal: Literal["bullish", "bearish", "neutral"]
+    confidence: float
+    reasoning: str
 
 
 class Price(BaseModel):
@@ -161,6 +168,22 @@ class TickerAnalysis(BaseModel):
     analyst_signals: dict[str, AnalystSignal]  # agent_name -> signal mapping
 
 
+class PortfolioDecision(BaseModel):
+    action: Literal["buy", "sell", "short", "cover", "hold"]
+    quantity: int = Field(description="Number of shares to trade")
+    confidence: float = Field(
+        description="Confidence in the decision, between 0.0 and 100.0"
+    )
+    reasoning: str = Field(description="Reasoning for the decision")
+
+
+class PortfolioManagerOutput(BaseModel):
+    decisions: dict[str, PortfolioDecision] = Field(
+        description="Dictionary of ticker to trading decisions"
+    )
+
+
+## I will probably cancel these two
 class AgentStateData(BaseModel):
     tickers: list[str]
     portfolio: Portfolio

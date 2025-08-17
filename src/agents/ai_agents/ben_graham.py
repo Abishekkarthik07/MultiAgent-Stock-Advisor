@@ -1,7 +1,8 @@
 from tools.api import get_financial_metrics, get_market_cap, search_line_items
 from langchain_core.prompts import ChatPromptTemplate
 import json
-from tools.llm import call_deepseek, OutputSignal
+from tools.llm import call_deepseek
+from data.models import OutputSignal
 import math
 
 

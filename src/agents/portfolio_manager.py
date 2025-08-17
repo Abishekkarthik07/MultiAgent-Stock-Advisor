@@ -1,116 +1,143 @@
-import json
+import os, json
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 
-from pydantic import BaseModel, Field
-from typing_extensions import Literal
-from tools.llm import call_llm
+from data.models import PortfolioDecision, PortfolioManagerOutput
+
+from agents.non_ai_agents.fundamentals import FundamentalsAgent
+from agents.non_ai_agents.sentiment import SentimentAgent
+from agents.non_ai_agents.valuation import ValuationAgent
+from agents.non_ai_agents.technicals import TechnicalAgent
+
+from agents.ai_agents.ben_graham import BenGrahamAgent
+from agents.ai_agents.charlie_munger import CharlieMungerAgent
+from agents.ai_agents.peter_lynch import PeterLynchAgent
+from agents.ai_agents.warren_buffett import WarrenBuffettAgent
+
+from agents.risk_manager import RiskManagementAgent
+
+from tools.llm import call_deepseek
 
 
-class PortfolioDecision(BaseModel):
-    action: Literal["buy", "sell", "short", "cover", "hold"]
-    quantity: int = Field(description="Number of shares to trade")
-    confidence: float = Field(
-        description="Confidence in the decision, between 0.0 and 100.0"
-    )
-    reasoning: str = Field(description="Reasoning for the decision")
+class PortfolioManager:
 
+    def __init__(self, start_date, end_date, tickers):
+        self.portfolio = self.load_portfolio()
+        self.analyst_signals = self.load_analyst_signals(start_date, end_date, tickers)
+        self.start_date = start_date
+        self.end_date = end_date
+        self.tickers = tickers
 
-class PortfolioManagerOutput(BaseModel):
-    decisions: dict[str, PortfolioDecision] = Field(
-        description="Dictionary of ticker to trading decisions"
-    )
+    def load_portfolio(self):
+        portfolio_path = os.path.join(
+            os.path.dirname(__file__), "..", "data", "portfolio.json"
+        )
+        with open(portfolio_path, "r") as f:
+            return json.load(f)
 
+    def load_analyst_signals(start_date, end_date, tickers):
+        analyst_signals = {}
+        try:
+            graham = BenGrahamAgent(end_date=end_date, start_date=start_date)
+            grahamOutput = graham.analyze(tickers)
+            analyst_signals["ben_graham"] = grahamOutput
+        except Exception as e:
+            print(f"Error occurred while loading graham analyst signals: {e}")
+        try:
+            munger = CharlieMungerAgent(end_date=end_date, start_date=start_date)
+            mungerOutput = munger.analyze(tickers)
+            analyst_signals["charlie_munger"] = mungerOutput
+        except Exception as e:
+            print(f"Error occurred while loading munger analyst signals: {e}")
+        try:
+            lynch = PeterLynchAgent(end_date=end_date, start_date=start_date)
+            lynchOutput = lynch.analyze(tickers)
+            analyst_signals["peter_lynch"] = lynchOutput
+        except Exception as e:
+            print(f"Error occurred while loading lynch analyst signals: {e}")
+        try:
+            buffett = WarrenBuffettAgent(end_date=end_date, start_date=start_date)
+            buffettOutput = buffett.analyze(tickers)
+            analyst_signals["warren_buffett"] = buffettOutput
+        except Exception as e:
+            print(f"Error occurred while loading buffett analyst signals: {e}")
+        try:
+            fundamentals = FundamentalsAgent(end_date=end_date, start_date=start_date)
+            fundamentalsOutput = fundamentals.analyze(tickers)
+            analyst_signals["fundamentals"] = fundamentalsOutput
+        except Exception as e:
+            print(f"Error occurred while loading fundamentals analyst signals: {e}")
+        try:
+            sentiment = SentimentAgent(end_date=end_date, start_date=start_date)
+            sentimentOutput = sentiment.analyze(tickers)
+            analyst_signals["sentiment"] = sentimentOutput
+        except Exception as e:
+            print(f"Error occurred while loading sentiment analyst signals: {e}")
+        try:
+            technicals = TechnicalAgent(end_date=end_date, start_date=start_date)
+            technicalsOutput = technicals.analyze(tickers)
+            analyst_signals["technicals"] = technicalsOutput
+        except Exception as e:
+            print(f"Error occurred while loading technicals analyst signals: {e}")
+        try:
+            valuation = ValuationAgent(end_date=end_date, start_date=start_date)
+            valuationOutput = valuation.analyze(tickers)
+            analyst_signals["valuation"] = valuationOutput
+        except Exception as e:
+            print(f"Error occurred while loading valuation analyst signals: {e}")
+        try:
+            risk = RiskManagementAgent(end_date=end_date, start_date=start_date)
+            riskOutput = risk.analyze(tickers)
+            analyst_signals["risk"] = riskOutput
+        except Exception as e:
+            print(f"Error occurred while loading risk analyst signals: {e}")
+        return analyst_signals
 
-##### Portfolio Management Agent #####
-def portfolio_management_agent(state: AgentState, agent_id: str = "portfolio_manager"):
-    """Makes final trading decisions and generates orders for multiple tickers"""
+    def analyze(self) -> dict[str, dict]:
+        # Get position limits, current prices, and signals for every ticker
+        position_limits = {}
+        current_prices = {}
+        max_shares = {}
+        signals_by_ticker = {}
+        for ticker in self.tickers:
 
-    # Get the portfolio and analyst signals
-    portfolio = state["data"]["portfolio"]
-    analyst_signals = state["data"]["analyst_signals"]
-    tickers = state["data"]["tickers"]
+            # Get position limits and current prices for the ticker
+            risk_data = self.analyst_signals.get("risk", {}).get(ticker, {})
+            position_limits[ticker] = risk_data.get("remaining_position_limit", 0)
+            current_prices[ticker] = risk_data.get("current_price", 0)
 
-    # Get position limits, current prices, and signals for every ticker
-    position_limits = {}
-    current_prices = {}
-    max_shares = {}
-    signals_by_ticker = {}
-    for ticker in tickers:
-        progress.update_status(agent_id, ticker, "Processing analyst signals")
+            # Calculate maximum shares allowed based on position limit and price
+            if current_prices[ticker] > 0:
+                max_shares[ticker] = int(
+                    position_limits[ticker] / current_prices[ticker]
+                )
+            else:
+                max_shares[ticker] = 0
 
-        # Get position limits and current prices for the ticker
-        # Find the corresponding risk manager for this portfolio manager
-        if agent_id.startswith("portfolio_manager_"):
-            suffix = agent_id.split("_")[-1]
-            risk_manager_id = f"risk_management_agent_{suffix}"
-        else:
-            risk_manager_id = "risk_management_agent"  # Fallback for CLI
+            # Get signals for the ticker
+            ticker_signals = {}
+            for agent, signals in self.analyst_signals.items():
+                if agent != "risk" and ticker in signals:
+                    signal_data = signals[ticker]
+                    if "signal" in signal_data and "confidence" in signal_data:
+                        ticker_signals[agent] = {
+                            "signal": signal_data["signal"],
+                            "confidence": signal_data["confidence"],
+                        }
+                    else:
+                        ticker_signals[agent] = signal_data
+            signals_by_ticker[ticker] = ticker_signals
 
-        risk_data = analyst_signals.get(risk_manager_id, {}).get(ticker, {})
-        position_limits[ticker] = risk_data.get("remaining_position_limit", 0)
-        current_prices[ticker] = risk_data.get("current_price", 0)
-
-        # Calculate maximum shares allowed based on position limit and price
-        if current_prices[ticker] > 0:
-            max_shares[ticker] = int(position_limits[ticker] / current_prices[ticker])
-        else:
-            max_shares[ticker] = 0
-
-        # Get signals for the ticker
-        ticker_signals = {}
-        for agent, signals in analyst_signals.items():
-            # Skip all risk management agents (they have different signal structure)
-            if not agent.startswith("risk_management_agent") and ticker in signals:
-                ticker_signals[agent] = {
-                    "signal": signals[ticker]["signal"],
-                    "confidence": signals[ticker]["confidence"],
-                }
-        signals_by_ticker[ticker] = ticker_signals
-
-    # Add current_prices to the state data so it's available throughout the workflow
-    state["data"]["current_prices"] = current_prices
-
-    progress.update_status(agent_id, None, "Generating trading decisions")
-
-    # Generate the trading decision
-    result = generate_trading_decision(
-        tickers=tickers,
-        signals_by_ticker=signals_by_ticker,
-        current_prices=current_prices,
-        max_shares=max_shares,
-        portfolio=portfolio,
-        agent_id=agent_id,
-        state=state,
-    )
-
-    # Create the portfolio management message
-    message = HumanMessage(
-        content=json.dumps(
-            {
-                ticker: decision.model_dump()
-                for ticker, decision in result.decisions.items()
-            }
-        ),
-        name=agent_id,
-    )
-
-    # Print the decision if the flag is set
-    if state["metadata"]["show_reasoning"]:
-        show_agent_reasoning(
-            {
-                ticker: decision.model_dump()
-                for ticker, decision in result.decisions.items()
-            },
-            "Portfolio Manager",
+        # Generate the trading decision
+        result = generate_trading_decision(
+            tickers=self.tickers,
+            signals_by_ticker=signals_by_ticker,
+            current_prices=current_prices,
+            max_shares=max_shares,
+            portfolio=self.portfolio,
         )
 
-    progress.update_status(agent_id, None, "Done")
-
-    return {
-        "messages": state["messages"] + [message],
-        "data": state["data"],
-    }
+        return result
 
 
 def generate_trading_decision(
@@ -119,8 +146,6 @@ def generate_trading_decision(
     current_prices: dict[str, float],
     max_shares: dict[str, int],
     portfolio: dict[str, float],
-    agent_id: str,
-    state: AgentState,
 ) -> PortfolioManagerOutput:
     """Attempts to get a decision from the LLM with retry logic"""
     # Create the prompt template
@@ -235,26 +260,17 @@ def generate_trading_decision(
         "total_margin_used": f"{portfolio.get('margin_used', 0):.2f}",
     }
 
-    prompt = template.invoke(prompt_data)
+    messages = template.invoke(prompt_data).to_messages()
 
-    # Create default factory for PortfolioManagerOutput
-    def create_default_portfolio_output():
-        return PortfolioManagerOutput(
-            decisions={
-                ticker: PortfolioDecision(
-                    action="hold",
-                    quantity=0,
-                    confidence=0.0,
-                    reasoning="Default decision: hold",
-                )
-                for ticker in tickers
-            }
-        )
+    role_map = {
+        "human": "user",
+        "ai": "assistant",
+        "system": "system",
+    }
 
-    return call_llm(
-        prompt=prompt,
-        pydantic_model=PortfolioManagerOutput,
-        agent_name=agent_id,
-        state=state,
-        default_factory=create_default_portfolio_output,
-    )
+    # Convert to DeepSeek format
+    formatted_messages = [
+        {"role": role_map.get(m.type, "user"), "content": m.content} for m in messages
+    ]
+
+    return call_deepseek(messages=formatted_messages)

@@ -1,7 +1,19 @@
 {
-  "cash": 200.0,
+  "cash": 10000.0,
+  "margin_requirement": 0.5,
+  "margin_used": 0.0,
   "positions": {
-    "AAPL": {"long": 50, "short": 0},
-    "MSFT": {"long": 0, "short": 10}
+    "AAPL": {
+      "long": 50,
+      "short": 0,
+      "long_cost_basis": 175.0,
+      "short_cost_basis": 0.0
+    },
+    "MSFT": {
+      "long": 0,
+      "short": 20,
+      "long_cost_basis": 0.0,
+      "short_cost_basis": 320.0
+    }
   }
 }
