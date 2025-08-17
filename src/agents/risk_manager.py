@@ -1,172 +1,145 @@
-from langchain_core.messages import HumanMessage
-from src.tools.api import get_prices, prices_to_df
+from tools.api import get_prices, prices_to_df
+import os
 import json
 import numpy as np
 import pandas as pd
-from src.utils.api_key import get_api_key_from_state
 
 
-##### Risk Management Agent #####
-def risk_management_agent(state: AgentState, agent_id: str = "risk_management_agent"):
-    """Controls position sizing based on volatility-adjusted risk factors for multiple tickers."""
-    portfolio = state["data"]["portfolio"]
-    data = state["data"]
-    tickers = data["tickers"]
-    api_key = get_api_key_from_state(state, "FINANCIAL_DATASETS_API_KEY")
+class RiskManagementAgent:
+    """Risk Management Agent that calculates position limits based on volatility-adjusted risk factors."""
 
-    # Initialize risk analysis for each ticker
-    risk_analysis = {}
-    current_prices = {}  # Store prices here to avoid redundant API calls
-    volatility_data = {}  # Store volatility metrics
+    def __init__(self, start_date, end_date):
+        self.portfolio = self.load_portfolio()
+        self.start_date = start_date
+        self.end_date = end_date
 
-    # First, fetch prices and calculate volatility for all relevant tickers
-    all_tickers = set(tickers) | set(portfolio.get("positions", {}).keys())
-
-    for ticker in all_tickers:
-        progress.update_status(
-            agent_id, ticker, "Fetching price data and calculating volatility"
+    def load_portfolio(self):
+        portfolio_path = os.path.join(
+            os.path.dirname(__file__), "..", "data", "portfolio.json"
         )
+        with open(portfolio_path, "r") as f:
+            return json.load(f)
 
-        prices = get_prices(
-            ticker=ticker,
-            start_date=data["start_date"],
-            end_date=data["end_date"],
-            api_key=api_key,
-        )
+    def analyze(self, tickers: list[str]) -> dict[str, dict]:
+        # Implement analysis logic here
+        risk_analysis = {}
+        current_prices = {}  # Store prices here to avoid redundant API calls
+        volatility_data = {}  # Store volatility metrics
 
-        if not prices:
-            progress.update_status(agent_id, ticker, "Warning: No price data found")
-            volatility_data[ticker] = {
-                "daily_volatility": 0.05,  # Default fallback volatility (5% daily)
-                "annualized_volatility": 0.05 * np.sqrt(252),
-                "volatility_percentile": 100,  # Assume high risk if no data
-                "data_points": 0,
-            }
-            continue
+        # First, fetch prices and calculate volatility for all relevant tickers
+        all_tickers = set(tickers) | set(self.portfolio.get("positions", {}).keys())
 
-        prices_df = prices_to_df(prices)
+        for ticker in all_tickers:
 
-        if not prices_df.empty and len(prices_df) > 1:
-            current_price = prices_df["close"].iloc[-1]
-            current_prices[ticker] = current_price
-
-            # Calculate volatility metrics
-            volatility_metrics = calculate_volatility_metrics(prices_df)
-            volatility_data[ticker] = volatility_metrics
-
-            progress.update_status(
-                agent_id,
-                ticker,
-                f"Price: {current_price:.2f}, Ann. Vol: {volatility_metrics['annualized_volatility']:.1%}",
+            prices = get_prices(
+                ticker=ticker, start_date=self.start_date, end_date=self.end_date
             )
-        else:
-            progress.update_status(agent_id, ticker, "Warning: Insufficient price data")
-            current_prices[ticker] = 0
-            volatility_data[ticker] = {
-                "daily_volatility": 0.05,
-                "annualized_volatility": 0.05 * np.sqrt(252),
-                "volatility_percentile": 100,
-                "data_points": len(prices_df) if not prices_df.empty else 0,
-            }
 
-    # Calculate total portfolio value based on current market prices (Net Liquidation Value)
-    total_portfolio_value = portfolio.get("cash", 0.0)
+            if not prices:
+                volatility_data[ticker] = {
+                    "daily_volatility": 0.05,  # Default fallback volatility (5% daily)
+                    "annualized_volatility": 0.05 * np.sqrt(252),
+                    "volatility_percentile": 100,  # Assume high risk if no data
+                    "data_points": 0,
+                }
+                continue
 
-    for ticker, position in portfolio.get("positions", {}).items():
-        if ticker in current_prices:
-            # Add market value of long positions
-            total_portfolio_value += position.get("long", 0) * current_prices[ticker]
-            # Subtract market value of short positions
-            total_portfolio_value -= position.get("short", 0) * current_prices[ticker]
+            prices_df = prices_to_df(prices)
 
-    progress.update_status(
-        agent_id, None, f"Total portfolio value: {total_portfolio_value:.2f}"
-    )
+            if not prices_df.empty and len(prices_df) > 1:
+                current_price = prices_df["close"].iloc[-1]
+                current_prices[ticker] = current_price
 
-    # Calculate volatility-adjusted risk limits for each ticker
-    for ticker in tickers:
-        progress.update_status(
-            agent_id, ticker, "Calculating volatility-adjusted position limits"
-        )
+                # Calculate volatility metrics
+                volatility_metrics = calculate_volatility_metrics(prices_df)
+                volatility_data[ticker] = volatility_metrics
 
-        if ticker not in current_prices or current_prices[ticker] <= 0:
-            progress.update_status(agent_id, ticker, "Failed: No valid price data")
+            else:
+                # fallback
+                current_prices[ticker] = 0
+                volatility_data[ticker] = {
+                    "daily_volatility": 0.05,
+                    "annualized_volatility": 0.05 * np.sqrt(252),
+                    "volatility_percentile": 100,
+                    "data_points": len(prices_df) if not prices_df.empty else 0,
+                }
+
+        # Calculate total portfolio value based on current market prices (Net Liquidation Value)
+        total_portfolio_value = self.portfolio.get("cash", 0.0)
+
+        for ticker, position in self.portfolio.get("positions", {}).items():
+            if ticker in current_prices:
+                # Add market value of long positions
+                total_portfolio_value += (
+                    position.get("long", 0) * current_prices[ticker]
+                )
+                # Subtract market value of short positions
+                total_portfolio_value -= (
+                    position.get("short", 0) * current_prices[ticker]
+                )
+
+        # Calculate volatility-adjusted risk limits for each ticker
+        for ticker in tickers:
+
+            if ticker not in current_prices or current_prices[ticker] <= 0:
+                risk_analysis[ticker] = {
+                    "remaining_position_limit": 0.0,
+                    "current_price": 0.0,
+                    "reasoning": {"error": "Missing price data for risk calculation"},
+                }
+                continue
+
+            current_price = current_prices[ticker]
+            vol_data = volatility_data.get(ticker, {})
+
+            # Calculate current market value of this position
+            position = self.portfolio.get("positions", {}).get(ticker, {})
+            long_value = position.get("long", 0) * current_price
+            short_value = position.get("short", 0) * current_price
+            current_position_value = abs(
+                long_value - short_value
+            )  # Use absolute exposure
+
+            # Calculate volatility-adjusted position limit
+            vol_adjusted_limit = calculate_volatility_adjusted_limit(
+                vol_data.get("annualized_volatility", 0.25)
+            )
+
+            position_limit = total_portfolio_value * vol_adjusted_limit
+
+            # Calculate remaining limit for this position
+            remaining_position_limit = position_limit - current_position_value
+
+            # Ensure we don't exceed available cash
+            max_position_size = min(
+                remaining_position_limit, self.portfolio.get("cash", 0)
+            )
+
             risk_analysis[ticker] = {
-                "remaining_position_limit": 0.0,
-                "current_price": 0.0,
-                "reasoning": {"error": "Missing price data for risk calculation"},
+                "remaining_position_limit": float(max_position_size),
+                "current_price": float(current_price),
+                "volatility_metrics": {
+                    "daily_volatility": float(vol_data.get("daily_volatility", 0.05)),
+                    "annualized_volatility": float(
+                        vol_data.get("annualized_volatility", 0.25)
+                    ),
+                    "volatility_percentile": float(
+                        vol_data.get("volatility_percentile", 100)
+                    ),
+                    "data_points": int(vol_data.get("data_points", 0)),
+                },
+                "reasoning": {
+                    "portfolio_value": float(total_portfolio_value),
+                    "current_position_value": float(current_position_value),
+                    "base_position_limit_pct": float(vol_adjusted_limit),
+                    "position_limit": float(position_limit),
+                    "remaining_limit": float(remaining_position_limit),
+                    "available_cash": float(self.portfolio.get("cash", 0)),
+                    "risk_adjustment": f"Volatility-based limit: {vol_adjusted_limit:.1%} (vs 20% baseline)",
+                },
             }
-            continue
 
-        current_price = current_prices[ticker]
-        vol_data = volatility_data.get(ticker, {})
-
-        # Calculate current market value of this position
-        position = portfolio.get("positions", {}).get(ticker, {})
-        long_value = position.get("long", 0) * current_price
-        short_value = position.get("short", 0) * current_price
-        current_position_value = abs(long_value - short_value)  # Use absolute exposure
-
-        # Calculate volatility-adjusted position limit
-        vol_adjusted_limit = calculate_volatility_adjusted_limit(
-            vol_data.get("annualized_volatility", 0.25)
-        )
-
-        position_limit = total_portfolio_value * vol_adjusted_limit
-
-        # Calculate remaining limit for this position
-        remaining_position_limit = position_limit - current_position_value
-
-        # Ensure we don't exceed available cash
-        max_position_size = min(remaining_position_limit, portfolio.get("cash", 0))
-
-        risk_analysis[ticker] = {
-            "remaining_position_limit": float(max_position_size),
-            "current_price": float(current_price),
-            "volatility_metrics": {
-                "daily_volatility": float(vol_data.get("daily_volatility", 0.05)),
-                "annualized_volatility": float(
-                    vol_data.get("annualized_volatility", 0.25)
-                ),
-                "volatility_percentile": float(
-                    vol_data.get("volatility_percentile", 100)
-                ),
-                "data_points": int(vol_data.get("data_points", 0)),
-            },
-            "reasoning": {
-                "portfolio_value": float(total_portfolio_value),
-                "current_position_value": float(current_position_value),
-                "base_position_limit_pct": float(vol_adjusted_limit),
-                "position_limit": float(position_limit),
-                "remaining_limit": float(remaining_position_limit),
-                "available_cash": float(portfolio.get("cash", 0)),
-                "risk_adjustment": f"Volatility-based limit: {vol_adjusted_limit:.1%} (vs 20% baseline)",
-            },
-        }
-
-        progress.update_status(
-            agent_id,
-            ticker,
-            f"Vol-adjusted limit: {vol_adjusted_limit:.1%}, Available: ${max_position_size:.0f}",
-        )
-
-    progress.update_status(agent_id, None, "Done")
-
-    message = HumanMessage(
-        content=json.dumps(risk_analysis),
-        name=agent_id,
-    )
-
-    if state["metadata"]["show_reasoning"]:
-        show_agent_reasoning(risk_analysis, "Volatility-Adjusted Risk Management Agent")
-
-    # Add the signal to the analyst_signals list
-    state["data"]["analyst_signals"][agent_id] = risk_analysis
-
-    return {
-        "messages": state["messages"] + [message],
-        "data": data,
-    }
+        return risk_analysis
 
 
 def calculate_volatility_metrics(

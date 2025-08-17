@@ -37,6 +37,8 @@ from agents.ai_agents.charlie_munger import CharlieMungerAgent
 from agents.ai_agents.peter_lynch import PeterLynchAgent
 from agents.ai_agents.warren_buffett import WarrenBuffettAgent
 
+from agents.risk_manager import RiskManagementAgent
+
 
 def preload_cache(tickers):
     today = datetime.now().strftime("%Y-%m-%d")
@@ -75,8 +77,9 @@ def main():
     # agent = TechnicalAgent(start_date="2024-01-13", end_date="2024-06-13")
     # agent = BenGrahamAgent(end_date="2024-06-13")
     # agent = CharlieMungerAgent(end_date="2024-06-13")
-    agent = PeterLynchAgent(end_date="2024-06-13")
+    # agent = PeterLynchAgent(end_date="2024-06-13")
     # agent = WarrenBuffettAgent(end_date="2024-06-13")
+    agent = RiskManagementAgent(start_date="2024-01-01", end_date="2024-12-31")
 
     # Analyze tickers
     results = agent.analyze(tickers)
