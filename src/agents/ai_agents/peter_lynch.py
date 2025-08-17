@@ -1,161 +1,120 @@
-from src.tools.api import (
+from tools.api import (
     get_market_cap,
     search_line_items,
     get_insider_trades,
     get_company_news,
 )
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.messages import HumanMessage
-from pydantic import BaseModel
 import json
-from typing_extensions import Literal
-from tools.llm import call_llm
+from tools.llm import call_deepseek, OutputSignal
 
 
-class PeterLynchSignal(BaseModel):
-    """
-    Container for the Peter Lynch-style output signal.
-    """
+class PeterLynchAgent:
 
-    signal: Literal["bullish", "bearish", "neutral"]
-    confidence: float
-    reasoning: str
+    def __init__(self, end_date):
+        self.end_date = end_date
 
+    def analyze(self, tickers: list[str]) -> dict[str, dict]:
+        """
+        Analyzes stocks using Peter Lynch's investing principles:
+        - Invest in what you know (clear, understandable businesses).
+        - Growth at a Reasonable Price (GARP), emphasizing the PEG ratio.
+        - Look for consistent revenue & EPS increases and manageable debt.
+        - Be alert for potential "ten-baggers" (high-growth opportunities).
+        - Avoid overly complex or highly leveraged businesses.
+        - Use news sentiment and insider trades for secondary inputs.
+        - If fundamentals strongly align with GARP, be more aggressive.
 
-def peter_lynch_agent(state: AgentState, agent_id: str = "peter_lynch_agent"):
-    """
-    Analyzes stocks using Peter Lynch's investing principles:
-      - Invest in what you know (clear, understandable businesses).
-      - Growth at a Reasonable Price (GARP), emphasizing the PEG ratio.
-      - Look for consistent revenue & EPS increases and manageable debt.
-      - Be alert for potential "ten-baggers" (high-growth opportunities).
-      - Avoid overly complex or highly leveraged businesses.
-      - Use news sentiment and insider trades for secondary inputs.
-      - If fundamentals strongly align with GARP, be more aggressive.
+        The result is a bullish/bearish/neutral signal, along with a
+        confidence (0–100) and a textual reasoning explanation.
+        """
+        analysis_data = {}
+        lynch_analysis = {}
 
-    The result is a bullish/bearish/neutral signal, along with a
-    confidence (0–100) and a textual reasoning explanation.
-    """
+        for ticker in tickers:
+            # Relevant line items for Peter Lynch's approach
+            financial_line_items = search_line_items(
+                ticker,
+                [
+                    "revenue",
+                    "earnings_per_share",
+                    "net_income",
+                    "operating_income",
+                    "gross_margin",
+                    "operating_margin",
+                    "free_cash_flow",
+                    "capital_expenditure",
+                    "cash_and_equivalents",
+                    "total_debt",
+                    "shareholders_equity",
+                    "outstanding_shares",
+                ],
+                self.end_date,
+                period="annual",
+            )
 
-    data = state["data"]
-    end_date = data["end_date"]
-    tickers = data["tickers"]
-    api_key = get_api_key_from_state(state, "FINANCIAL_DATASETS_API_KEY")
-    analysis_data = {}
-    lynch_analysis = {}
+            market_cap = get_market_cap(ticker, self.end_date)
 
-    for ticker in tickers:
-        progress.update_status(agent_id, ticker, "Gathering financial line items")
-        # Relevant line items for Peter Lynch's approach
-        financial_line_items = search_line_items(
-            ticker,
-            [
-                "revenue",
-                "earnings_per_share",
-                "net_income",
-                "operating_income",
-                "gross_margin",
-                "operating_margin",
-                "free_cash_flow",
-                "capital_expenditure",
-                "cash_and_equivalents",
-                "total_debt",
-                "shareholders_equity",
-                "outstanding_shares",
-            ],
-            end_date,
-            period="annual",
-            limit=5,
-            api_key=api_key,
-        )
+            insider_trades = get_insider_trades(ticker, self.end_date)
 
-        progress.update_status(agent_id, ticker, "Getting market cap")
-        market_cap = get_market_cap(ticker, end_date, api_key=api_key)
+            company_news = get_company_news(ticker, self.end_date)
 
-        progress.update_status(agent_id, ticker, "Fetching insider trades")
-        insider_trades = get_insider_trades(ticker, end_date, limit=50, api_key=api_key)
+            # Perform sub-analyses:
+            growth_analysis = analyze_lynch_growth(financial_line_items)
 
-        progress.update_status(agent_id, ticker, "Fetching company news")
-        company_news = get_company_news(ticker, end_date, limit=50, api_key=api_key)
+            fundamentals_analysis = analyze_lynch_fundamentals(financial_line_items)
 
-        # Perform sub-analyses:
-        progress.update_status(agent_id, ticker, "Analyzing growth")
-        growth_analysis = analyze_lynch_growth(financial_line_items)
+            valuation_analysis = analyze_lynch_valuation(
+                financial_line_items, market_cap
+            )
 
-        progress.update_status(agent_id, ticker, "Analyzing fundamentals")
-        fundamentals_analysis = analyze_lynch_fundamentals(financial_line_items)
+            sentiment_analysis = analyze_sentiment(company_news)
 
-        progress.update_status(agent_id, ticker, "Analyzing valuation (focus on PEG)")
-        valuation_analysis = analyze_lynch_valuation(financial_line_items, market_cap)
+            insider_activity = analyze_insider_activity(insider_trades)
 
-        progress.update_status(agent_id, ticker, "Analyzing sentiment")
-        sentiment_analysis = analyze_sentiment(company_news)
+            # Combine partial scores with weights typical for Peter Lynch:
+            #   30% Growth, 25% Valuation, 20% Fundamentals,
+            #   15% Sentiment, 10% Insider Activity = 100%
+            total_score = (
+                growth_analysis["score"] * 0.30
+                + valuation_analysis["score"] * 0.25
+                + fundamentals_analysis["score"] * 0.20
+                + sentiment_analysis["score"] * 0.15
+                + insider_activity["score"] * 0.10
+            )
 
-        progress.update_status(agent_id, ticker, "Analyzing insider activity")
-        insider_activity = analyze_insider_activity(insider_trades)
+            max_possible_score = 10.0
 
-        # Combine partial scores with weights typical for Peter Lynch:
-        #   30% Growth, 25% Valuation, 20% Fundamentals,
-        #   15% Sentiment, 10% Insider Activity = 100%
-        total_score = (
-            growth_analysis["score"] * 0.30
-            + valuation_analysis["score"] * 0.25
-            + fundamentals_analysis["score"] * 0.20
-            + sentiment_analysis["score"] * 0.15
-            + insider_activity["score"] * 0.10
-        )
+            # Map final score to signal
+            if total_score >= 7.5:
+                signal = "bullish"
+            elif total_score <= 4.5:
+                signal = "bearish"
+            else:
+                signal = "neutral"
 
-        max_possible_score = 10.0
+            analysis_data[ticker] = {
+                "signal": signal,
+                "score": total_score,
+                "max_score": max_possible_score,
+                "growth_analysis": growth_analysis,
+                "valuation_analysis": valuation_analysis,
+                "fundamentals_analysis": fundamentals_analysis,
+                "sentiment_analysis": sentiment_analysis,
+                "insider_activity": insider_activity,
+            }
 
-        # Map final score to signal
-        if total_score >= 7.5:
-            signal = "bullish"
-        elif total_score <= 4.5:
-            signal = "bearish"
-        else:
-            signal = "neutral"
+            lynch_output = generate_lynch_output(
+                ticker=ticker, analysis_data=analysis_data[ticker]
+            )
 
-        analysis_data[ticker] = {
-            "signal": signal,
-            "score": total_score,
-            "max_score": max_possible_score,
-            "growth_analysis": growth_analysis,
-            "valuation_analysis": valuation_analysis,
-            "fundamentals_analysis": fundamentals_analysis,
-            "sentiment_analysis": sentiment_analysis,
-            "insider_activity": insider_activity,
-        }
+            lynch_analysis[ticker] = {
+                "signal": lynch_output.signal,
+                "confidence": lynch_output.confidence,
+                "reasoning": lynch_output.reasoning,
+            }
 
-        progress.update_status(agent_id, ticker, "Generating Peter Lynch analysis")
-        lynch_output = generate_lynch_output(
-            ticker=ticker,
-            analysis_data=analysis_data[ticker],
-            state=state,
-            agent_id=agent_id,
-        )
-
-        lynch_analysis[ticker] = {
-            "signal": lynch_output.signal,
-            "confidence": lynch_output.confidence,
-            "reasoning": lynch_output.reasoning,
-        }
-
-        progress.update_status(
-            agent_id, ticker, "Done", analysis=lynch_output.reasoning
-        )
-
-    # Wrap up results
-    message = HumanMessage(content=json.dumps(lynch_analysis), name=agent_id)
-
-    if state["metadata"].get("show_reasoning"):
-        show_agent_reasoning(lynch_analysis, "Peter Lynch Agent")
-
-    # Save signals to state
-    state["data"]["analyst_signals"][agent_id] = lynch_analysis
-
-    progress.update_status(agent_id, None, "Done")
-
-    return {"messages": [message], "data": state["data"]}
+        return lynch_analysis
 
 
 def analyze_lynch_growth(financial_line_items: list) -> dict:
@@ -477,12 +436,7 @@ def analyze_insider_activity(insider_trades: list) -> dict:
     return {"score": score, "details": "; ".join(details)}
 
 
-def generate_lynch_output(
-    ticker: str,
-    analysis_data: dict[str, any],
-    state: AgentState,
-    agent_id: str,
-) -> PeterLynchSignal:
+def generate_lynch_output(ticker: str, analysis_data: dict[str, any]) -> OutputSignal:
     """
     Generates a final JSON signal in Peter Lynch's voice & style.
     """
@@ -528,21 +482,19 @@ def generate_lynch_output(
         ]
     )
 
-    prompt = template.invoke(
+    messages = template.invoke(
         {"analysis_data": json.dumps(analysis_data, indent=2), "ticker": ticker}
-    )
+    ).to_messages()
 
-    def create_default_signal():
-        return PeterLynchSignal(
-            signal="neutral",
-            confidence=0.0,
-            reasoning="Error in analysis; defaulting to neutral",
-        )
+    role_map = {
+        "human": "user",
+        "ai": "assistant",
+        "system": "system",
+    }
 
-    return call_llm(
-        prompt=prompt,
-        pydantic_model=PeterLynchSignal,
-        agent_name=agent_id,
-        state=state,
-        default_factory=create_default_signal,
-    )
+    # Convert to DeepSeek format
+    formatted_messages = [
+        {"role": role_map.get(m.type, "user"), "content": m.content} for m in messages
+    ]
+
+    return call_deepseek(messages=formatted_messages)

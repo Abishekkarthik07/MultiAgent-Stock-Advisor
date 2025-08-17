@@ -31,7 +31,11 @@ from agents.non_ai_agents.fundamentals import FundamentalsAgent
 from agents.non_ai_agents.sentiment import SentimentAgent
 from agents.non_ai_agents.valuation import ValuationAgent
 from agents.non_ai_agents.technicals import TechnicalAgent
+
 from agents.ai_agents.ben_graham import BenGrahamAgent
+from agents.ai_agents.charlie_munger import CharlieMungerAgent
+from agents.ai_agents.peter_lynch import PeterLynchAgent
+from agents.ai_agents.warren_buffett import WarrenBuffettAgent
 
 
 def preload_cache(tickers):
@@ -69,7 +73,10 @@ def main():
     # agent = SentimentAgent(end_date="2024-06-13")
     # agent = ValuationAgent(end_date="2024-06-13")
     # agent = TechnicalAgent(start_date="2024-01-13", end_date="2024-06-13")
-    agent = BenGrahamAgent(end_date="2024-06-13")
+    # agent = BenGrahamAgent(end_date="2024-06-13")
+    # agent = CharlieMungerAgent(end_date="2024-06-13")
+    agent = PeterLynchAgent(end_date="2024-06-13")
+    # agent = WarrenBuffettAgent(end_date="2024-06-13")
 
     # Analyze tickers
     results = agent.analyze(tickers)

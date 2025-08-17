@@ -1,4 +1,4 @@
-from src.tools.api import (
+from tools.api import (
     get_financial_metrics,
     get_market_cap,
     search_line_items,
@@ -6,169 +6,126 @@ from src.tools.api import (
     get_company_news,
 )
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.messages import HumanMessage
-from pydantic import BaseModel
 import json
-from typing_extensions import Literal
-from tools.llm import call_llm
+from tools.llm import call_deepseek, OutputSignal
 
 
-class CharlieMungerSignal(BaseModel):
-    signal: Literal["bullish", "bearish", "neutral"]
-    confidence: float
-    reasoning: str
+class CharlieMungerAgent:
+    def __init__(self, end_date):
+        self.end_date = end_date
 
+    def analyze(self, tickers: list[str]) -> dict[str, dict]:
+        """
+        Analyzes stocks using Charlie Munger's investing principles and mental models.
+        Focuses on moat strength, management quality, predictability, and valuation.
+        """
 
-def charlie_munger_agent(state: AgentState, agent_id: str = "charlie_munger_agent"):
-    """
-    Analyzes stocks using Charlie Munger's investing principles and mental models.
-    Focuses on moat strength, management quality, predictability, and valuation.
-    """
-    data = state["data"]
-    end_date = data["end_date"]
-    tickers = data["tickers"]
-    api_key = get_api_key_from_state(state, "FINANCIAL_DATASETS_API_KEY")
-    analysis_data = {}
-    munger_analysis = {}
+        analysis_data = {}
+        munger_analysis = {}
 
-    for ticker in tickers:
-        progress.update_status(agent_id, ticker, "Fetching financial metrics")
-        metrics = get_financial_metrics(
-            ticker, end_date, period="annual", limit=10, api_key=api_key
-        )  # Munger looks at longer periods
+        for ticker in tickers:
+            metrics = get_financial_metrics(
+                ticker, self.end_date, period="annual"
+            )  # Munger looks at longer periods
 
-        progress.update_status(agent_id, ticker, "Gathering financial line items")
-        financial_line_items = search_line_items(
-            ticker,
-            [
-                "revenue",
-                "net_income",
-                "operating_income",
-                "return_on_invested_capital",
-                "gross_margin",
-                "operating_margin",
-                "free_cash_flow",
-                "capital_expenditure",
-                "cash_and_equivalents",
-                "total_debt",
-                "shareholders_equity",
-                "outstanding_shares",
-                "research_and_development",
-                "goodwill_and_intangible_assets",
-            ],
-            end_date,
-            period="annual",
-            limit=10,  # Munger examines long-term trends
-            api_key=api_key,
-        )
+            financial_line_items = search_line_items(
+                ticker,
+                [
+                    "revenue",
+                    "net_income",
+                    "operating_income",
+                    "return_on_invested_capital",
+                    "gross_margin",
+                    "operating_margin",
+                    "free_cash_flow",
+                    "capital_expenditure",
+                    "cash_and_equivalents",
+                    "total_debt",
+                    "shareholders_equity",
+                    "outstanding_shares",
+                    "research_and_development",
+                    "goodwill_and_intangible_assets",
+                ],
+                self.end_date,
+                period="annual",
+            )
 
-        progress.update_status(agent_id, ticker, "Getting market cap")
-        market_cap = get_market_cap(ticker, end_date, api_key=api_key)
+            market_cap = get_market_cap(ticker, self.end_date)
 
-        progress.update_status(agent_id, ticker, "Fetching insider trades")
-        # Munger values management with skin in the game
-        insider_trades = get_insider_trades(
-            ticker,
-            end_date,
-            # Look back 2 years for insider trading patterns
-            start_date=None,
-            limit=100,
-            api_key=api_key,
-        )
+            # Munger values management with skin in the game
+            insider_trades = get_insider_trades(
+                ticker,
+                self.end_date,
+                # Look back 2 years for insider trading patterns
+                start_date=None,
+            )
 
-        progress.update_status(agent_id, ticker, "Fetching company news")
-        # Munger avoids businesses with frequent negative press
-        company_news = get_company_news(
-            ticker,
-            end_date,
-            # Look back 1 year for news
-            start_date=None,
-            limit=100,
-            api_key=api_key,
-        )
+            # Munger avoids businesses with frequent negative press
+            company_news = get_company_news(
+                ticker,
+                self.end_date,
+                # Look back 1 year for news
+                start_date=None,
+            )
 
-        progress.update_status(agent_id, ticker, "Analyzing moat strength")
-        moat_analysis = analyze_moat_strength(metrics, financial_line_items)
+            moat_analysis = analyze_moat_strength(metrics, financial_line_items)
 
-        progress.update_status(agent_id, ticker, "Analyzing management quality")
-        management_analysis = analyze_management_quality(
-            financial_line_items, insider_trades
-        )
+            management_analysis = analyze_management_quality(
+                financial_line_items, insider_trades
+            )
 
-        progress.update_status(agent_id, ticker, "Analyzing business predictability")
-        predictability_analysis = analyze_predictability(financial_line_items)
+            predictability_analysis = analyze_predictability(financial_line_items)
 
-        progress.update_status(agent_id, ticker, "Calculating Munger-style valuation")
-        valuation_analysis = calculate_munger_valuation(
-            financial_line_items, market_cap
-        )
+            valuation_analysis = calculate_munger_valuation(
+                financial_line_items, market_cap
+            )
 
-        # Combine partial scores with Munger's weighting preferences
-        # Munger weights quality and predictability higher than current valuation
-        total_score = (
-            moat_analysis["score"] * 0.35
-            + management_analysis["score"] * 0.25
-            + predictability_analysis["score"] * 0.25
-            + valuation_analysis["score"] * 0.15
-        )
+            # Combine partial scores with Munger's weighting preferences
+            # Munger weights quality and predictability higher than current valuation
+            total_score = (
+                moat_analysis["score"] * 0.35
+                + management_analysis["score"] * 0.25
+                + predictability_analysis["score"] * 0.25
+                + valuation_analysis["score"] * 0.15
+            )
 
-        max_possible_score = 10  # Scale to 0-10
+            max_possible_score = 10  # Scale to 0-10
 
-        # Generate a simple buy/hold/sell signal
-        if total_score >= 7.5:  # Munger has very high standards
-            signal = "bullish"
-        elif total_score <= 4.5:
-            signal = "bearish"
-        else:
-            signal = "neutral"
+            # Generate a simple buy/hold/sell signal
+            if total_score >= 7.5:  # Munger has very high standards
+                signal = "bullish"
+            elif total_score <= 4.5:
+                signal = "bearish"
+            else:
+                signal = "neutral"
 
-        analysis_data[ticker] = {
-            "signal": signal,
-            "score": total_score,
-            "max_score": max_possible_score,
-            "moat_analysis": moat_analysis,
-            "management_analysis": management_analysis,
-            "predictability_analysis": predictability_analysis,
-            "valuation_analysis": valuation_analysis,
-            # Include some qualitative assessment from news
-            "news_sentiment": (
-                analyze_news_sentiment(company_news)
-                if company_news
-                else "No news data available"
-            ),
-        }
+            analysis_data[ticker] = {
+                "signal": signal,
+                "score": total_score,
+                "max_score": max_possible_score,
+                "moat_analysis": moat_analysis,
+                "management_analysis": management_analysis,
+                "predictability_analysis": predictability_analysis,
+                "valuation_analysis": valuation_analysis,
+                # Include some qualitative assessment from news
+                "news_sentiment": (
+                    analyze_news_sentiment(company_news)
+                    if company_news
+                    else "No news data available"
+                ),
+            }
 
-        progress.update_status(agent_id, ticker, "Generating Charlie Munger analysis")
-        munger_output = generate_munger_output(
-            ticker=ticker,
-            analysis_data=analysis_data,
-            state=state,
-            agent_id=agent_id,
-        )
+            munger_output = generate_munger_output(
+                ticker=ticker, analysis_data=analysis_data
+            )
 
-        munger_analysis[ticker] = {
-            "signal": munger_output.signal,
-            "confidence": munger_output.confidence,
-            "reasoning": munger_output.reasoning,
-        }
+            munger_analysis[ticker] = {
+                "signal": munger_output.signal,
+                "confidence": munger_output.confidence,
+                "reasoning": munger_output.reasoning,
+            }
 
-        progress.update_status(
-            agent_id, ticker, "Done", analysis=munger_output.reasoning
-        )
-
-    # Wrap results in a single message for the chain
-    message = HumanMessage(content=json.dumps(munger_analysis), name=agent_id)
-
-    # Show reasoning if requested
-    if state["metadata"]["show_reasoning"]:
-        show_agent_reasoning(munger_analysis, "Charlie Munger Agent")
-
-    progress.update_status(agent_id, None, "Done")
-
-    # Add signals to the overall state
-    state["data"]["analyst_signals"][agent_id] = munger_analysis
-
-    return {"messages": [message], "data": state["data"]}
+        return munger_analysis
 
 
 def analyze_moat_strength(metrics: list, financial_line_items: list) -> dict:
@@ -832,16 +789,11 @@ def analyze_news_sentiment(news_items: list) -> str:
     if not news_items or len(news_items) == 0:
         return "No news data available"
 
-    # Just return a simple count for now - in a real implementation, this would use NLP
+    # Just return a simple count for now - in a real implementation, this would use NLP TODO
     return f"Qualitative review of {len(news_items)} recent news items would be needed"
 
 
-def generate_munger_output(
-    ticker: str,
-    analysis_data: dict[str, any],
-    state: AgentState,
-    agent_id: str,
-) -> CharlieMungerSignal:
+def generate_munger_output(ticker: str, analysis_data: dict[str, any]) -> OutputSignal:
     """
     Generates investment decisions in the style of Charlie Munger.
     """
@@ -901,21 +853,19 @@ def generate_munger_output(
         ]
     )
 
-    prompt = template.invoke(
+    messages = template.invoke(
         {"analysis_data": json.dumps(analysis_data, indent=2), "ticker": ticker}
-    )
+    ).to_messages()
 
-    def create_default_charlie_munger_signal():
-        return CharlieMungerSignal(
-            signal="neutral",
-            confidence=0.0,
-            reasoning="Error in analysis, defaulting to neutral",
-        )
+    role_map = {
+        "human": "user",
+        "ai": "assistant",
+        "system": "system",
+    }
 
-    return call_llm(
-        prompt=prompt,
-        state=state,
-        pydantic_model=CharlieMungerSignal,
-        agent_name=agent_id,
-        default_factory=create_default_charlie_munger_signal,
-    )
+    # Convert to DeepSeek format
+    formatted_messages = [
+        {"role": role_map.get(m.type, "user"), "content": m.content} for m in messages
+    ]
+
+    return call_deepseek(messages=formatted_messages)

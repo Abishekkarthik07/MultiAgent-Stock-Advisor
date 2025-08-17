@@ -1,157 +1,117 @@
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.messages import HumanMessage
-from pydantic import BaseModel
 import json
-from typing_extensions import Literal
-from src.tools.api import get_financial_metrics, get_market_cap, search_line_items
-from tools.llm import call_llm
+from tools.api import get_financial_metrics, get_market_cap, search_line_items
+from tools.llm import call_deepseek, OutputSignal
 
 
-class WarrenBuffettSignal(BaseModel):
-    signal: Literal["bullish", "bearish", "neutral"]
-    confidence: float
-    reasoning: str
+class WarrenBuffettAgent:
 
+    def __init__(self, end_date):
+        self.end_date = end_date
 
-def warren_buffett_agent(state: AgentState, agent_id: str = "warren_buffett_agent"):
-    """Analyzes stocks using Buffett's principles and LLM reasoning."""
-    data = state["data"]
-    end_date = data["end_date"]
-    tickers = data["tickers"]
-    api_key = get_api_key_from_state(state, "FINANCIAL_DATASETS_API_KEY")
-    # Collect all analysis for LLM reasoning
-    analysis_data = {}
-    buffett_analysis = {}
+    def analyze(self, tickers: list[str]) -> dict[str, dict]:
+        """Analyzes stocks using Buffett's principles and LLM reasoning."""
+        # Collect all analysis for LLM reasoning
+        analysis_data = {}
+        buffett_analysis = {}
 
-    for ticker in tickers:
-        progress.update_status(agent_id, ticker, "Fetching financial metrics")
-        # Fetch required data - request more periods for better trend analysis
-        metrics = get_financial_metrics(
-            ticker, end_date, period="ttm", limit=10, api_key=api_key
-        )
+        for ticker in tickers:
+            # Fetch required data - request more periods for better trend analysis
+            metrics = get_financial_metrics(ticker, self.end_date, period="ttm")
 
-        progress.update_status(agent_id, ticker, "Gathering financial line items")
-        financial_line_items = search_line_items(
-            ticker,
-            [
-                "capital_expenditure",
-                "depreciation_and_amortization",
-                "net_income",
-                "outstanding_shares",
-                "total_assets",
-                "total_liabilities",
-                "shareholders_equity",
-                "dividends_and_other_cash_distributions",
-                "issuance_or_purchase_of_equity_shares",
-                "gross_profit",
-                "revenue",
-                "free_cash_flow",
-            ],
-            end_date,
-            period="ttm",
-            limit=10,
-            api_key=api_key,
-        )
+            financial_line_items = search_line_items(
+                ticker,
+                [
+                    "capital_expenditure",
+                    "depreciation_and_amortization",
+                    "net_income",
+                    "outstanding_shares",
+                    "total_assets",
+                    "total_liabilities",
+                    "shareholders_equity",
+                    "dividends_and_other_cash_distributions",
+                    "issuance_or_purchase_of_equity_shares",
+                    "gross_profit",
+                    "revenue",
+                    "free_cash_flow",
+                ],
+                self.end_date,
+                period="ttm",
+            )
 
-        progress.update_status(agent_id, ticker, "Getting market cap")
-        # Get current market cap
-        market_cap = get_market_cap(ticker, end_date, api_key=api_key)
+            # Get current market cap
+            market_cap = get_market_cap(ticker, self.end_date)
 
-        progress.update_status(agent_id, ticker, "Analyzing fundamentals")
-        # Analyze fundamentals
-        fundamental_analysis = analyze_fundamentals(metrics)
+            # Analyze fundamentals
+            fundamental_analysis = analyze_fundamentals(metrics)
 
-        progress.update_status(agent_id, ticker, "Analyzing consistency")
-        consistency_analysis = analyze_consistency(financial_line_items)
+            consistency_analysis = analyze_consistency(financial_line_items)
 
-        progress.update_status(agent_id, ticker, "Analyzing competitive moat")
-        moat_analysis = analyze_moat(metrics)
+            moat_analysis = analyze_moat(metrics)
 
-        progress.update_status(agent_id, ticker, "Analyzing pricing power")
-        pricing_power_analysis = analyze_pricing_power(financial_line_items, metrics)
+            pricing_power_analysis = analyze_pricing_power(
+                financial_line_items, metrics
+            )
 
-        progress.update_status(agent_id, ticker, "Analyzing book value growth")
-        book_value_analysis = analyze_book_value_growth(financial_line_items)
+            book_value_analysis = analyze_book_value_growth(financial_line_items)
 
-        progress.update_status(agent_id, ticker, "Analyzing management quality")
-        mgmt_analysis = analyze_management_quality(financial_line_items)
+            mgmt_analysis = analyze_management_quality(financial_line_items)
 
-        progress.update_status(agent_id, ticker, "Calculating intrinsic value")
-        intrinsic_value_analysis = calculate_intrinsic_value(financial_line_items)
+            intrinsic_value_analysis = calculate_intrinsic_value(financial_line_items)
 
-        # Calculate total score without circle of competence (LLM will handle that)
-        total_score = (
-            fundamental_analysis["score"]
-            + consistency_analysis["score"]
-            + moat_analysis["score"]
-            + mgmt_analysis["score"]
-            + pricing_power_analysis["score"]
-            + book_value_analysis["score"]
-        )
+            # Calculate total score without circle of competence (LLM will handle that)
+            total_score = (
+                fundamental_analysis["score"]
+                + consistency_analysis["score"]
+                + moat_analysis["score"]
+                + mgmt_analysis["score"]
+                + pricing_power_analysis["score"]
+                + book_value_analysis["score"]
+            )
 
-        # Update max possible score calculation
-        max_possible_score = (
-            10  # fundamental_analysis (ROE, debt, margins, current ratio)
-            + moat_analysis["max_score"]
-            + mgmt_analysis["max_score"]
-            + 5  # pricing_power (0-5)
-            + 5  # book_value_growth (0-5)
-        )
+            # Update max possible score calculation
+            max_possible_score = (
+                10  # fundamental_analysis (ROE, debt, margins, current ratio)
+                + moat_analysis["max_score"]
+                + mgmt_analysis["max_score"]
+                + 5  # pricing_power (0-5)
+                + 5  # book_value_growth (0-5)
+            )
 
-        # Add margin of safety analysis if we have both intrinsic value and current price
-        margin_of_safety = None
-        intrinsic_value = intrinsic_value_analysis["intrinsic_value"]
-        if intrinsic_value and market_cap:
-            margin_of_safety = (intrinsic_value - market_cap) / market_cap
+            # Add margin of safety analysis if we have both intrinsic value and current price
+            margin_of_safety = None
+            intrinsic_value = intrinsic_value_analysis["intrinsic_value"]
+            if intrinsic_value and market_cap:
+                margin_of_safety = (intrinsic_value - market_cap) / market_cap
 
-        # Combine all analysis results for LLM evaluation
-        analysis_data[ticker] = {
-            "ticker": ticker,
-            "score": total_score,
-            "max_score": max_possible_score,
-            "fundamental_analysis": fundamental_analysis,
-            "consistency_analysis": consistency_analysis,
-            "moat_analysis": moat_analysis,
-            "pricing_power_analysis": pricing_power_analysis,
-            "book_value_analysis": book_value_analysis,
-            "management_analysis": mgmt_analysis,
-            "intrinsic_value_analysis": intrinsic_value_analysis,
-            "market_cap": market_cap,
-            "margin_of_safety": margin_of_safety,
-        }
+            # Combine all analysis results for LLM evaluation
+            analysis_data[ticker] = {
+                "ticker": ticker,
+                "score": total_score,
+                "max_score": max_possible_score,
+                "fundamental_analysis": fundamental_analysis,
+                "consistency_analysis": consistency_analysis,
+                "moat_analysis": moat_analysis,
+                "pricing_power_analysis": pricing_power_analysis,
+                "book_value_analysis": book_value_analysis,
+                "management_analysis": mgmt_analysis,
+                "intrinsic_value_analysis": intrinsic_value_analysis,
+                "market_cap": market_cap,
+                "margin_of_safety": margin_of_safety,
+            }
 
-        progress.update_status(agent_id, ticker, "Generating Warren Buffett analysis")
-        buffett_output = generate_buffett_output(
-            ticker=ticker,
-            analysis_data=analysis_data,
-            state=state,
-            agent_id=agent_id,
-        )
+            buffett_output = generate_buffett_output(
+                ticker=ticker, analysis_data=analysis_data
+            )
 
-        # Store analysis in consistent format with other agents
-        buffett_analysis[ticker] = {
-            "signal": buffett_output.signal,
-            "confidence": buffett_output.confidence,
-            "reasoning": buffett_output.reasoning,
-        }
+            # Store analysis in consistent format with other agents
+            buffett_analysis[ticker] = {
+                "signal": buffett_output.signal,
+                "confidence": buffett_output.confidence,
+                "reasoning": buffett_output.reasoning,
+            }
 
-        progress.update_status(
-            agent_id, ticker, "Done", analysis=buffett_output.reasoning
-        )
-
-    # Create the message
-    message = HumanMessage(content=json.dumps(buffett_analysis), name=agent_id)
-
-    # Show reasoning if requested
-    if state["metadata"]["show_reasoning"]:
-        show_agent_reasoning(buffett_analysis, agent_id)
-
-    # Add the signal to the analyst_signals list
-    state["data"]["analyst_signals"][agent_id] = buffett_analysis
-
-    progress.update_status(agent_id, None, "Done")
-
-    return {"messages": [message], "data": state["data"]}
+        return buffett_analysis
 
 
 def analyze_fundamentals(metrics: list) -> dict[str, any]:
@@ -905,12 +865,7 @@ def analyze_pricing_power(financial_line_items: list, metrics: list) -> dict[str
     }
 
 
-def generate_buffett_output(
-    ticker: str,
-    analysis_data: dict[str, any],
-    state: AgentState,
-    agent_id: str = "warren_buffett_agent",
-) -> WarrenBuffettSignal:
+def generate_buffett_output(ticker: str, analysis_data: dict[str, any]) -> OutputSignal:
     """Get investment decision from LLM with Buffett's principles"""
     template = ChatPromptTemplate.from_messages(
         [
@@ -1002,22 +957,19 @@ def generate_buffett_output(
         ]
     )
 
-    prompt = template.invoke(
+    messages = template.invoke(
         {"analysis_data": json.dumps(analysis_data, indent=2), "ticker": ticker}
-    )
+    ).to_messages()
 
-    # Default fallback signal in case parsing fails
-    def create_default_warren_buffett_signal():
-        return WarrenBuffettSignal(
-            signal="neutral",
-            confidence=0.0,
-            reasoning="Error in analysis, defaulting to neutral",
-        )
+    role_map = {
+        "human": "user",
+        "ai": "assistant",
+        "system": "system",
+    }
 
-    return call_llm(
-        prompt=prompt,
-        pydantic_model=WarrenBuffettSignal,
-        agent_name=agent_id,
-        state=state,
-        default_factory=create_default_warren_buffett_signal,
-    )
+    # Convert to DeepSeek format
+    formatted_messages = [
+        {"role": role_map.get(m.type, "user"), "content": m.content} for m in messages
+    ]
+
+    return call_deepseek(messages=formatted_messages)
