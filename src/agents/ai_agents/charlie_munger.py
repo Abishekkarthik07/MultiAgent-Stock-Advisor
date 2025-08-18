@@ -8,6 +8,7 @@ from tools.api import (
 from langchain_core.prompts import ChatPromptTemplate
 import json
 from tools.llm import call_deepseek
+from tools.nlp import analyze_sentiment
 from data.models import OutputSignal
 
 
@@ -812,8 +813,7 @@ def analyze_news_sentiment(news_items: list) -> str:
     if not news_items or len(news_items) == 0:
         return "No news data available"
 
-    # Just return a simple count for now - in a real implementation, this would use NLP TODO
-    return f"Qualitative review of {len(news_items)} recent news items would be needed"
+    return analyze_sentiment(news_items)
 
 
 def generate_munger_output(ticker: str, analysis_data: dict[str, any]) -> OutputSignal:

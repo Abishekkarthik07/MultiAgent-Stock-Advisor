@@ -79,8 +79,8 @@ def get_prices(ticker: str, start_date: str, end_date: str) -> list[Price]:
     financial_api_key = os.environ.get("FINANCIAL_DATA_API_KEY")
     if financial_api_key:
         headers["X-API-KEY"] = financial_api_key
-    else:
-        raise ValueError("Missing API key")
+    # else:
+    #   raise ValueError("Missing API key")
 
     url = f"https://api.financialdatasets.ai/prices/?ticker={ticker}&interval=day&interval_multiplier=1&start_date={start_date}&end_date={end_date}"
     response = _make_api_request(url, headers)
@@ -120,8 +120,8 @@ def get_financial_metrics(
     financial_api_key = os.environ.get("FINANCIAL_DATA_API_KEY")
     if financial_api_key:
         headers["X-API-KEY"] = financial_api_key
-    else:
-        raise ValueError("Missing API key")
+    # else:
+    #    raise ValueError("Missing API key")
 
     url = f"https://api.financialdatasets.ai/financial-metrics/?ticker={ticker}&report_period_lte={end_date}&limit={limit}&period={period}"
     response = _make_api_request(url, headers)
@@ -155,8 +155,8 @@ def search_line_items(
     financial_api_key = os.environ.get("FINANCIAL_DATA_API_KEY")
     if financial_api_key:
         headers["X-API-KEY"] = financial_api_key
-    else:
-        raise ValueError("Missing API key")
+    # else:
+    #    raise ValueError("Missing API key")
 
     url = "https://api.financialdatasets.ai/financials/search/line-items"
 
@@ -201,8 +201,8 @@ def get_insider_trades(
     financial_api_key = os.environ.get("FINANCIAL_DATA_API_KEY")
     if financial_api_key:
         headers["X-API-KEY"] = financial_api_key
-    else:
-        raise ValueError("Missing API key")
+    # else:
+    #    raise ValueError("Missing API key")
 
     all_trades = []
     current_end_date = end_date
@@ -268,8 +268,8 @@ def get_company_news(
     financial_api_key = os.environ.get("FINANCIAL_DATA_API_KEY")
     if financial_api_key:
         headers["X-API-KEY"] = financial_api_key
-    else:
-        raise ValueError("Missing API key")
+    # else:
+    #    raise ValueError("Missing API key")
 
     all_news = []
     current_end_date = end_date
@@ -326,8 +326,8 @@ def get_market_cap(
         financial_api_key = os.environ.get("FINANCIAL_DATA_API_KEY")
         if financial_api_key:
             headers["X-API-KEY"] = financial_api_key
-        else:
-            raise ValueError("Missing API key")
+        # else:
+        #    raise ValueError("Missing API key")
 
         url = f"https://api.financialdatasets.ai/company/facts/?ticker={ticker}"
         response = _make_api_request(url, headers)

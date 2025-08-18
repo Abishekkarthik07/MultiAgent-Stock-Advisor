@@ -56,11 +56,11 @@ def main():
     # agent = TechnicalAgent(start_date="2024-01-13", start_date="2024-01-01", end_date="2024-12-31")
 
     # agent = BenGrahamAgent(start_date="2024-01-01", end_date="2024-12-31")
-    # agent = CharlieMungerAgent(start_date="2024-01-01", end_date="2024-12-31")
+    agent = CharlieMungerAgent(start_date="2024-01-01", end_date="2024-12-31")
     # agent = PeterLynchAgent(start_date="2024-01-01", end_date="2024-12-31")
     # agent = WarrenBuffettAgent(start_date="2024-01-01", end_date="2024-12-31")
 
-    agent = RiskManagementAgent(start_date="2024-01-01", end_date="2024-12-31")
+    # agent = RiskManagementAgent(start_date="2024-01-01", end_date="2024-12-31")
 
     # Analyze tickers
     results = agent.analyze(tickers)

@@ -4,12 +4,24 @@
   "margin_used": 0.0,
   "positions": {
     "AAPL": {
-      "long": 0,
-      "short": 0,
+      "long": 20,
+      "short": 30,
       "long_cost_basis": 175.0,
       "short_cost_basis": 0.0
     },
     "MSFT": {
+      "long": 0,
+      "short": 0,
+      "long_cost_basis": 374.69,
+      "short_cost_basis": 320.0
+    },
+    "NVDA": {
+      "long": 0,
+      "short": 0,
+      "long_cost_basis": 374.69,
+      "short_cost_basis": 320.0
+    },
+    "TSLA": {
       "long": 0,
       "short": 0,
       "long_cost_basis": 374.69,
