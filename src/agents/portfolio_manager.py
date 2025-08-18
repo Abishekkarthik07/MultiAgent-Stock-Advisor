@@ -78,7 +78,6 @@ class PortfolioManager:
         return analyst_signals
 
     def analyze(self) -> PortfolioManagerOutput:
-        # Get position limits, current prices, and signals for every ticker
         position_limits = {}
         current_prices = {}
         max_shares = {}
@@ -263,11 +262,11 @@ def generate_trading_decision(
 
     result = call_deepseek_portfolio(messages=formatted_messages)
 
-    # 🔹 Log the PortfolioManagerOutput object
+    # log the PortfolioManagerOutput object
     try:
         logger.info(
             "📥 PortfolioManagerOutput received:\n%s",
-            json.dumps(result.dict(), indent=2),
+            json.dumps(result.model_dump(), indent=2),
         )
     except Exception:
         logger.warning(

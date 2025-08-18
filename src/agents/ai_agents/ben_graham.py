@@ -7,23 +7,35 @@ import math
 
 
 class BenGrahamAgent:
+    """
+    AI agent implementing Benjamin Graham's value-investing principles.
+    Performs multi-factor analysis: earnings stability, financial strength, and valuation.
+    """
 
     def __init__(self, end_date, start_date):
+        """
+        Initialize agent with analysis period.
+        Args:
+            end_date: Analysis end date
+            start_date: Analysis start date (unused)
+        """
         self.end_date = end_date
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:
         """
-        Analyzes stocks using Benjamin Graham's classic value-investing principles:
+        Analyze stocks using Benjamin Graham's classic value-investing principles:
         1. Earnings stability over multiple years.
         2. Solid financial strength (low debt, adequate liquidity).
         3. Discount to intrinsic value (e.g. Graham Number or net-net).
         4. Adequate margin of safety.
+        Returns a dict of signals and reasoning for each ticker.
         """
 
         analysis_data = {}
         graham_analysis = {}
 
         for ticker in tickers:
+            # Fetch financial metrics and line items for analysis
             metrics = get_financial_metrics(ticker, self.end_date, period="annual")
 
             financial_line_items = search_line_items(
@@ -46,7 +58,7 @@ class BenGrahamAgent:
 
             market_cap = get_market_cap(ticker, self.end_date)
 
-            # Perform sub-analyses
+            # Perform sub-analyses for Graham criteria
             earnings_analysis = analyze_earnings_stability(
                 metrics, financial_line_items
             )
@@ -57,7 +69,7 @@ class BenGrahamAgent:
                 financial_line_items, market_cap
             )
 
-            # Aggregate scoring
+            # Aggregate scoring from all sub-analyses
             total_score = (
                 earnings_analysis["score"]
                 + strength_analysis["score"]
@@ -73,6 +85,7 @@ class BenGrahamAgent:
             else:
                 signal = "neutral"
 
+            # Store analysis details for LLM output
             analysis_data[ticker] = {
                 "signal": signal,
                 "score": total_score,
@@ -82,6 +95,7 @@ class BenGrahamAgent:
                 "valuation_analysis": valuation_analysis,
             }
 
+            # Generate Graham-style output using LLM
             graham_output = generate_graham_output(
                 ticker=ticker, analysis_data=analysis_data
             )
@@ -97,10 +111,11 @@ class BenGrahamAgent:
 
 def analyze_earnings_stability(metrics: list, financial_line_items: list) -> dict:
     """
-    Graham wants at least several years of consistently positive earnings (ideally 5+).
-    We'll check:
+    Analyze earnings stability for Graham criteria.
+    Checks:
     1. Number of years with positive EPS.
     2. Growth in EPS from first to last period.
+    Returns score and details.
     """
     score = 0
     details = []
@@ -111,6 +126,7 @@ def analyze_earnings_stability(metrics: list, financial_line_items: list) -> dic
             "details": "Insufficient data for earnings stability analysis",
         }
 
+    # Collect EPS values for all periods
     eps_vals = []
     for item in financial_line_items:
         if item.earnings_per_share is not None:
@@ -144,8 +160,12 @@ def analyze_earnings_stability(metrics: list, financial_line_items: list) -> dic
 
 def analyze_financial_strength(financial_line_items: list) -> dict:
     """
-    Graham checks liquidity (current ratio >= 2), manageable debt,
-    and dividend record (preferably some history of dividends).
+    Analyze financial strength for Graham criteria.
+    Checks:
+    1. Liquidity (current ratio >= 2)
+    2. Debt vs. assets (debt ratio < 0.5 preferred)
+    3. Dividend record (preferably some history of dividends)
+    Returns score and details.
     """
     score = 0
     details = []
@@ -159,7 +179,7 @@ def analyze_financial_strength(financial_line_items: list) -> dict:
     current_assets = latest_item.current_assets or 0
     current_liabilities = latest_item.current_liabilities or 0
 
-    # 1. Current ratio
+    # 1. Current ratio (liquidity)
     if current_liabilities > 0:
         current_ratio = current_assets / current_liabilities
         if current_ratio >= 2.0:
@@ -206,7 +226,7 @@ def analyze_financial_strength(financial_line_items: list) -> dict:
         # (money going out to shareholders). We'll consider any negative as 'paid a dividend'.
         div_paid_years = sum(1 for d in div_periods if d < 0)
         if div_paid_years > 0:
-            # e.g. if at least half the periods had dividends
+            # If at least half the periods had dividends
             if div_paid_years >= (len(div_periods) // 2 + 1):
                 score += 1
                 details.append(
@@ -226,10 +246,12 @@ def analyze_financial_strength(financial_line_items: list) -> dict:
 
 def analyze_valuation_graham(financial_line_items: list, market_cap: float) -> dict:
     """
-    Core Graham approach to valuation:
+    Core Graham approach to valuation.
+    Checks:
     1. Net-Net Check: (Current Assets - Total Liabilities) vs. Market Cap
     2. Graham Number: sqrt(22.5 * EPS * Book Value per Share)
-    3. Compare per-share price to Graham Number => margin of safety
+    3. Margin of safety: compare per-share price to Graham Number
+    Returns score and details.
     """
     if not financial_line_items or not market_cap or market_cap <= 0:
         return {"score": 0, "details": "Insufficient data to perform valuation"}
@@ -314,11 +336,12 @@ def generate_graham_output(
     analysis_data: dict[str, any],
 ) -> OutputSignal:
     """
-    Generates an investment decision in the style of Benjamin Graham:
+    Generates an investment decision in the style of Benjamin Graham using LLM.
     - Value emphasis, margin of safety, net-nets, conservative balance sheet, stable earnings.
-    - Return the result in a JSON structure: { signal, confidence, reasoning }.
+    - Returns OutputSignal: { signal, confidence, reasoning }.
     """
 
+    # Prepare prompt for LLM with Graham's principles and analysis data
     template = ChatPromptTemplate.from_messages(
         [
             (
@@ -362,6 +385,7 @@ def generate_graham_output(
         ]
     )
 
+    # Invoke LLM with analysis data and ticker
     messages = template.invoke(
         {"analysis_data": json.dumps(analysis_data, indent=2), "ticker": ticker}
     ).to_messages()
@@ -372,7 +396,7 @@ def generate_graham_output(
         "system": "system",
     }
 
-    # Convert to DeepSeek format
+    # Convert to DeepSeek format for LLM API
     formatted_messages = [
         {"role": role_map.get(m.type, "user"), "content": m.content} for m in messages
     ]

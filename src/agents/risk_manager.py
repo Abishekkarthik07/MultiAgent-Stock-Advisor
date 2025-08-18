@@ -21,10 +21,9 @@ class RiskManagementAgent:
             return json.load(f)
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:
-        # Implement analysis logic here
         risk_analysis = {}
-        current_prices = {}  # Store prices here to avoid redundant API calls
-        volatility_data = {}  # Store volatility metrics
+        current_prices = {}
+        volatility_data = {}
 
         # First, fetch prices and calculate volatility for all relevant tickers
         all_tickers = set(tickers) | set(self.portfolio.get("positions", {}).keys())
@@ -96,9 +95,7 @@ class RiskManagementAgent:
             position = self.portfolio.get("positions", {}).get(ticker, {})
             long_value = position.get("long", 0) * current_price
             short_value = position.get("short", 0) * current_price
-            current_position_value = abs(
-                long_value - short_value
-            )  # Use absolute exposure
+            current_position_value = abs(long_value - short_value)
 
             # Calculate volatility-adjusted position limit
             vol_adjusted_limit = calculate_volatility_adjusted_limit(

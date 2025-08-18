@@ -7,7 +7,10 @@ from tools.api import get_prices, prices_to_df
 
 
 def safe_float(value, default=0.0):
-    """Safely convert a value to float, handling NaN cases."""
+    """
+    Safely convert a value to float, handling NaN cases and exceptions.
+    Used for robust calculations in technical indicators.
+    """
     try:
         if pd.isna(value) or np.isnan(value):
             return default
@@ -17,21 +20,22 @@ def safe_float(value, default=0.0):
 
 
 class TechnicalAgent:
-    """Simplified technical analysis agent that uses cached data."""
+    """
+    Simplified technical analysis agent that uses cached price and volume data
+    to generate technical signals for a list of tickers.
+    """
 
     def __init__(self, start_date, end_date):
+        """
+        Initialize the TechnicalAgent with the analysis date range.
+        """
         self.start_date = start_date
         self.end_date = end_date
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:
         """
-        Analyze technical data for multiple tickers using cached data.
-
-        Args:
-            tickers: List of ticker symbols to analyze
-
-        Returns:
-            Dictionary with ticker as key and analysis results as value
+        Analyze technical data for multiple tickers using cached price and volume data.
+        Returns a dictionary mapping each ticker to its technical signal, confidence, and reasoning.
         """
         results = {}
 
@@ -43,6 +47,7 @@ class TechnicalAgent:
                 end_date=self.end_date,
             )
 
+            # If no price data, return neutral signal with error reasoning
             if not prices:
                 results[ticker] = {
                     "signal": "neutral",
@@ -51,10 +56,11 @@ class TechnicalAgent:
                 }
                 continue
 
-            # Convert to DataFrame
+            # Convert to DataFrame for analysis
             prices_df = prices_to_df(prices)
 
-            if len(prices_df) < 50:  # Need sufficient data for calculations
+            # Require sufficient data (50 days) for technical calculations
+            if len(prices_df) < 50:
                 results[ticker] = {
                     "signal": "neutral",
                     "confidence": 0,
@@ -62,39 +68,49 @@ class TechnicalAgent:
                 }
                 continue
 
+            # Analyze the ticker using technical indicators
             results[ticker] = self._analyze_ticker(ticker, prices_df)
 
         return results
 
     def _analyze_ticker(self, ticker: str, prices_df: pd.DataFrame) -> dict:
-        """Analyze a single ticker's technical data."""
+        """
+        Analyze a single ticker's technical data using multiple technical strategies.
+        Returns a dictionary with signal, confidence, and detailed reasoning.
+        """
         signals = []
         reasoning = {}
 
+        # Trend following analysis (EMAs, ADX)
         trend_signal, trend_reasoning = self._analyze_trend(prices_df)
         signals.append(trend_signal)
         reasoning["trend_following"] = trend_reasoning
 
+        # Mean reversion analysis (z-score, Bollinger Bands, RSI)
         mean_reversion_signal, mean_reversion_reasoning = self._analyze_mean_reversion(
             prices_df
         )
         signals.append(mean_reversion_signal)
         reasoning["mean_reversion"] = mean_reversion_reasoning
 
+        # Momentum analysis (returns, volume)
         momentum_signal, momentum_reasoning = self._analyze_momentum(prices_df)
         signals.append(momentum_signal)
         reasoning["momentum"] = momentum_reasoning
 
+        # Volatility regime analysis (historical vol, ATR)
         volatility_signal, volatility_reasoning = self._analyze_volatility(prices_df)
         signals.append(volatility_signal)
         reasoning["volatility"] = volatility_reasoning
 
+        # Statistical arbitrage analysis (skew, kurtosis, Hurst exponent)
         stat_arb_signal, stat_arb_reasoning = self._analyze_statistical_arbitrage(
             prices_df
         )
         signals.append(stat_arb_signal)
         reasoning["statistical_arbitrage"] = stat_arb_reasoning
 
+        # Combine signals and confidences for overall result
         signals_with_conf = [
             (trend_signal, trend_reasoning["confidence"]),
             (mean_reversion_signal, mean_reversion_reasoning["confidence"]),
@@ -111,7 +127,10 @@ class TechnicalAgent:
         }
 
     def _analyze_trend(self, prices_df: pd.DataFrame) -> tuple[str, dict]:
-        """Trend following analysis using EMAs and ADX."""
+        """
+        Trend following analysis using Exponential Moving Averages (EMAs) and Average Directional Index (ADX).
+        Determines bullish, bearish, or neutral signal based on short and medium-term trends and ADX strength.
+        """
         ema_8 = self._calculate_ema(prices_df, 8)
         ema_21 = self._calculate_ema(prices_df, 21)
         ema_55 = self._calculate_ema(prices_df, 55)
@@ -124,6 +143,7 @@ class TechnicalAgent:
 
         trend_strength = min(adx / 100.0, 1.0)
 
+        # Signal logic based on EMAs and ADX
         if short_trend and medium_trend:
             signal = "bullish"
             confidence = trend_strength
@@ -143,7 +163,10 @@ class TechnicalAgent:
         }
 
     def _analyze_mean_reversion(self, prices_df: pd.DataFrame) -> tuple[str, dict]:
-        """Mean reversion analysis using z-score and Bollinger Bands."""
+        """
+        Mean reversion analysis using z-score, Bollinger Bands, and RSI.
+        Looks for extreme price deviations and oversold/overbought conditions.
+        """
         ma_50 = prices_df["close"].rolling(window=50).mean()
         std_50 = prices_df["close"].rolling(window=50).std()
         z_score = (prices_df["close"] - ma_50) / std_50
@@ -159,6 +182,7 @@ class TechnicalAgent:
         current_z = z_score.iloc[-1]
         current_rsi = rsi.iloc[-1]
 
+        # Signal logic for mean reversion
         if current_z < -2 and bb_position < 0.2 and current_rsi < 30:
             signal = "bullish"
             confidence = min(abs(current_z) / 4, 1.0)
@@ -178,7 +202,10 @@ class TechnicalAgent:
         }
 
     def _analyze_momentum(self, prices_df: pd.DataFrame) -> tuple[str, dict]:
-        """Momentum analysis using multiple timeframes."""
+        """
+        Momentum analysis using returns over multiple timeframes and volume confirmation.
+        Looks for sustained price movement and volume support.
+        """
         returns = prices_df["close"].pct_change()
 
         mom_1m = returns.rolling(21).sum().iloc[-1]
@@ -195,6 +222,7 @@ class TechnicalAgent:
 
         volume_confirmation = volume_momentum > 1.0
 
+        # Signal logic for momentum
         if momentum_score > 0.05 and volume_confirmation:
             signal = "bullish"
             confidence = min(abs(momentum_score) * 5, 1.0)
@@ -214,7 +242,10 @@ class TechnicalAgent:
         }
 
     def _analyze_volatility(self, prices_df: pd.DataFrame) -> tuple[str, dict]:
-        """Volatility analysis for regime detection."""
+        """
+        Volatility analysis for regime detection using historical volatility, z-score, and ATR.
+        Detects high or low volatility regimes and their implications.
+        """
         returns = prices_df["close"].pct_change()
 
         hist_vol = returns.rolling(21).std() * math.sqrt(252)
@@ -233,6 +264,7 @@ class TechnicalAgent:
         atr = self._calculate_atr(prices_df)
         atr_ratio = (atr / prices_df["close"]).iloc[-1]
 
+        # Signal logic for volatility regime
         if vol_regime < 0.8 and vol_z_score < -1:
             signal = "bullish"  # Low vol regime
             confidence = min(abs(vol_z_score) / 3, 1.0)
@@ -254,7 +286,10 @@ class TechnicalAgent:
     def _analyze_statistical_arbitrage(
         self, prices_df: pd.DataFrame
     ) -> tuple[str, dict]:
-        """Statistical arbitrage analysis using price statistics."""
+        """
+        Statistical arbitrage analysis using rolling skewness, kurtosis, and Hurst exponent.
+        Detects non-random price behavior and statistical anomalies.
+        """
         returns = prices_df["close"].pct_change()
 
         # Calculate rolling statistics
@@ -264,6 +299,7 @@ class TechnicalAgent:
         # Simplified Hurst exponent calculation
         hurst = self._calculate_hurst_exponent(prices_df["close"])
 
+        # Signal logic for statistical arbitrage
         if hurst < 0.4 and skew > 1:
             signal = "bullish"
             confidence = (0.5 - hurst) * 2
@@ -285,7 +321,11 @@ class TechnicalAgent:
     def _calculate_overall_signal(
         self, signals_with_confidence: list[tuple[str, int]]
     ) -> tuple[str, int]:
-        weights = [0.25, 0.20, 0.25, 0.15, 0.15]  # same order
+        """
+        Combine individual strategy signals and confidences into an overall technical signal.
+        Uses weighted sum and confidence scaling.
+        """
+        weights = [0.25, 0.20, 0.25, 0.15, 0.15]  # same order as strategies
         signal_values = {"bullish": 1, "neutral": 0, "bearish": -1}
 
         weighted_sum = 0
@@ -302,17 +342,23 @@ class TechnicalAgent:
             overall_signal = "neutral"
 
         confidence = round(abs(weighted_sum) * 100)  # scale to %
-        confidence = max(min(confidence, 85), 15)  # cap
+        confidence = max(min(confidence, 85), 15)  # cap confidence between 15% and 85%
 
         return overall_signal, confidence
 
     # Technical indicator calculation methods
     def _calculate_ema(self, df: pd.DataFrame, window: int) -> pd.Series:
-        """Calculate Exponential Moving Average."""
+        """
+        Calculate Exponential Moving Average (EMA) for the given window.
+        Used in trend following analysis.
+        """
         return df["close"].ewm(span=window, adjust=False).mean()
 
     def _calculate_rsi(self, prices_df: pd.DataFrame, period: int = 14) -> pd.Series:
-        """Calculate Relative Strength Index."""
+        """
+        Calculate Relative Strength Index (RSI) for the given period.
+        Used in mean reversion analysis.
+        """
         delta = prices_df["close"].diff()
         gain = (delta.where(delta > 0, 0)).fillna(0)
         loss = (-delta.where(delta < 0, 0)).fillna(0)
@@ -325,7 +371,10 @@ class TechnicalAgent:
     def _calculate_bollinger_bands(
         self, prices_df: pd.DataFrame, window: int = 20
     ) -> tuple[pd.Series, pd.Series]:
-        """Calculate Bollinger Bands."""
+        """
+        Calculate Bollinger Bands (upper and lower) for the given window.
+        Used in mean reversion analysis.
+        """
         sma = prices_df["close"].rolling(window).mean()
         std_dev = prices_df["close"].rolling(window).std()
         upper_band = sma + (std_dev * 2)
@@ -333,7 +382,10 @@ class TechnicalAgent:
         return upper_band, lower_band
 
     def _calculate_adx(self, df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
-        """Calculate Average Directional Index (ADX)."""
+        """
+        Calculate Average Directional Index (ADX) for trend strength detection.
+        Returns ADX and directional indicators (+DI, -DI).
+        """
         try:
             # Calculate True Range
             df = df.copy()
@@ -375,7 +427,10 @@ class TechnicalAgent:
             )
 
     def _calculate_atr(self, df: pd.DataFrame, period: int = 14) -> pd.Series:
-        """Calculate Average True Range."""
+        """
+        Calculate Average True Range (ATR) for the given period.
+        Used in volatility analysis.
+        """
         try:
             high_low = df["high"] - df["low"]
             high_close = abs(df["high"] - df["close"].shift())
@@ -393,7 +448,10 @@ class TechnicalAgent:
     def _calculate_hurst_exponent(
         self, price_series: pd.Series, max_lag: int = 20
     ) -> float:
-        """Calculate Hurst Exponent for trend vs mean reversion detection."""
+        """
+        Calculate Hurst Exponent for trend vs mean reversion detection.
+        Used in statistical arbitrage analysis.
+        """
         try:
             if len(price_series) < max_lag:
                 max_lag = len(price_series) // 2

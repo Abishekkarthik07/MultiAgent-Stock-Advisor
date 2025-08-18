@@ -9,18 +9,27 @@ from tools.api import (
 
 
 class ValuationAgent:
-    """Simplified valuation analysis agent that uses cached data."""
+    """
+    Simplified valuation analysis agent that uses cached data.
+    Performs multiple valuation models (DCF, Owner Earnings, EV/EBITDA, Residual Income)
+    and aggregates signals for a final recommendation.
+    """
 
     def __init__(self, end_date, start_date):
+        """
+        Initialize the agent with analysis period.
+        Args:
+            end_date: Analysis end date
+            start_date: Analysis start date (unused)
+        """
         self.end_date = end_date
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:
         """
-        Analyze valuation data for multiple tickers using cached data.
-
+        Analyze valuation data for multiple tickers using cached data and APIs.
+        Runs several valuation models and aggregates their signals.
         Args:
             tickers: List of ticker symbols to analyze
-
         Returns:
             Dictionary with ticker as key and analysis results as value
         """
@@ -44,6 +53,7 @@ class ValuationAgent:
             )
             market_cap = get_market_cap(ticker, self.end_date)
 
+            # If any required data is missing, return neutral signal
             if not financial_metrics or len(line_items) < 2 or not market_cap:
                 results[ticker] = {
                     "signal": "neutral",
@@ -52,10 +62,11 @@ class ValuationAgent:
                 }
                 continue
 
-            # Convert to dict format
+            # Convert to dict format for easier access
             metrics = financial_metrics[0].model_dump()
             li_curr, li_prev = line_items[0], line_items[1]
 
+            # Run all valuation models for this ticker
             results[ticker] = self._analyze_ticker(
                 ticker, metrics, li_curr, li_prev, market_cap
             )
@@ -65,30 +76,38 @@ class ValuationAgent:
     def _analyze_ticker(
         self, ticker: str, metrics: dict, li_curr, li_prev, market_cap: float
     ) -> dict:
-        """Analyze a single ticker's valuation data."""
+        """
+        Run all valuation models for a single ticker and aggregate results.
+        Returns a dict with overall signal, confidence, and reasoning for each model.
+        """
         signals = []
         reasoning = {}
 
+        # Discounted Cash Flow analysis
         dcf_signal, dcf_reasoning = self._analyze_dcf(li_curr, metrics, market_cap)
         signals.append(dcf_signal)
         reasoning["dcf_analysis"] = dcf_reasoning
 
+        # Owner Earnings analysis
         owner_signal, owner_reasoning = self._analyze_owner_earnings(
             li_curr, li_prev, metrics, market_cap
         )
         signals.append(owner_signal)
         reasoning["owner_earnings_analysis"] = owner_reasoning
 
+        # EV/EBITDA multiple analysis
         ev_signal, ev_reasoning = self._analyze_ev_ebitda(metrics, market_cap)
         signals.append(ev_signal)
         reasoning["ev_ebitda_analysis"] = ev_reasoning
 
+        # Residual Income Model analysis
         rim_signal, rim_reasoning = self._analyze_residual_income(
             metrics, li_curr, market_cap
         )
         signals.append(rim_signal)
         reasoning["residual_income_analysis"] = rim_reasoning
 
+        # Aggregate signals and calculate confidence
         overall_signal, confidence = self._calculate_overall_signal(signals)
 
         return {
@@ -100,7 +119,10 @@ class ValuationAgent:
     def _analyze_dcf(
         self, li_curr, metrics: dict, market_cap: float
     ) -> tuple[str, dict]:
-        """Discounted Cash Flow analysis."""
+        """
+        Discounted Cash Flow analysis.
+        Returns signal and reasoning based on DCF value vs market cap.
+        """
         fcf = getattr(li_curr, "free_cash_flow", None)
         growth_rate = metrics.get("earnings_growth") or 0.05
 
@@ -121,7 +143,10 @@ class ValuationAgent:
     def _analyze_owner_earnings(
         self, li_curr, li_prev, metrics: dict, market_cap: float
     ) -> tuple[str, dict]:
-        """Owner Earnings (Buffett) analysis."""
+        """
+        Owner Earnings analysis.
+        Returns signal and reasoning based on owner earnings value vs market cap.
+        """
         net_income = getattr(li_curr, "net_income", None)
         depreciation = getattr(li_curr, "depreciation_and_amortization", None)
         capex = getattr(li_curr, "capital_expenditure", None)
@@ -148,7 +173,10 @@ class ValuationAgent:
         return signal, {"signal": signal, "details": details}
 
     def _analyze_ev_ebitda(self, metrics: dict, market_cap: float) -> tuple[str, dict]:
-        """EV/EBITDA multiple analysis."""
+        """
+        EV/EBITDA multiple analysis.
+        Returns signal and reasoning based on EV/EBITDA implied value vs market cap.
+        """
         ev = metrics.get("enterprise_value")
         ev_ebitda = metrics.get("enterprise_value_to_ebitda_ratio")
 
@@ -172,7 +200,10 @@ class ValuationAgent:
     def _analyze_residual_income(
         self, metrics: dict, li_curr, market_cap: float
     ) -> tuple[str, dict]:
-        """Residual Income Model analysis."""
+        """
+        Residual Income Model analysis.
+        Returns signal and reasoning based on RIM value vs market cap.
+        """
         net_income = getattr(li_curr, "net_income", None)
         pb_ratio = metrics.get("price_to_book_ratio")
         book_growth = metrics.get("book_value_growth") or 0.03
@@ -194,7 +225,10 @@ class ValuationAgent:
         return signal, {"signal": signal, "details": details}
 
     def _calculate_overall_signal(self, signals: list[str]) -> tuple[str, int]:
-        """Calculate overall signal with weighted average and variance-based confidence."""
+        """
+        Calculate overall signal with weighted average and variance-based confidence.
+        Adds randomness to confidence to reflect uncertainty.
+        """
         # Filter out neutral signals for confidence calculation
         valid_signals = [s for s in signals if s != "neutral"]
 
@@ -215,7 +249,8 @@ class ValuationAgent:
             base_confidence = 50
 
         # Add some randomness/variance to avoid identical confidence scores
-        # In a real implementation, this would be based on actual data quality metrics
+        # In a real implementation, this would be based on actual data quality metrics which is not attainable with current data
+        # TODO
         import random
 
         variance = random.uniform(-5, 5)
@@ -223,7 +258,8 @@ class ValuationAgent:
 
         return overall_signal, confidence
 
-    # Valuation calculation methods
+    # --- Valuation calculation methods ---
+
     def _calculate_dcf_value(
         self,
         free_cash_flow: float | None,
@@ -232,7 +268,10 @@ class ValuationAgent:
         terminal_growth_rate: float = 0.02,
         num_years: int = 5,
     ) -> float:
-        """Classic DCF on FCF with constant growth and terminal value."""
+        """
+        Classic DCF on FCF with constant growth and terminal value.
+        Returns present value of future cash flows plus terminal value.
+        """
         if free_cash_flow is None or free_cash_flow <= 0:
             return 0
 
@@ -241,6 +280,7 @@ class ValuationAgent:
             fcft = free_cash_flow * (1 + growth_rate) ** yr
             pv += fcft / (1 + discount_rate) ** yr
 
+        # Calculate terminal value
         term_val = (
             free_cash_flow * (1 + growth_rate) ** num_years * (1 + terminal_growth_rate)
         ) / (discount_rate - terminal_growth_rate)
@@ -259,7 +299,10 @@ class ValuationAgent:
         margin_of_safety: float = 0.25,
         num_years: int = 5,
     ) -> float:
-        """Buffett owner‑earnings valuation with margin‑of‑safety."""
+        """
+        Buffett owner‑earnings valuation with margin‑of‑safety.
+        Returns discounted value of owner earnings plus terminal value, minus safety margin.
+        """
         if not all(
             isinstance(x, (int, float))
             for x in [net_income, depreciation, capex, working_capital_change]
@@ -290,7 +333,10 @@ class ValuationAgent:
         ev_ebitda_ratio: float | None,
         market_cap: float,
     ) -> float:
-        """Implied equity value via EV/EBITDA multiple."""
+        """
+        Implied equity value via EV/EBITDA multiple.
+        Uses a conservative historical multiple estimate.
+        """
         if not (enterprise_value and ev_ebitda_ratio and ev_ebitda_ratio > 0):
             return 0
 
@@ -299,7 +345,7 @@ class ValuationAgent:
 
         # For a proper valuation, we should use historical median or industry average
         # Using current multiple would always equal current EV, which is wrong
-        # This is a placeholder - should use historical data
+        # This is a placeholder, should use historical data TODO
         historical_median_multiple = ev_ebitda_ratio * 0.9  # Conservative estimate
 
         ev_implied = historical_median_multiple * ebitda_now
@@ -316,7 +362,10 @@ class ValuationAgent:
         terminal_growth_rate: float = 0.03,
         num_years: int = 5,
     ) -> float:
-        """Residual Income Model (Edwards‑Bell‑Ohlson)."""
+        """
+        Residual Income Model (Edwards‑Bell‑Ohlson).
+        Returns intrinsic value based on excess returns over cost of equity.
+        """
         if not (
             market_cap
             and net_income
@@ -335,6 +384,7 @@ class ValuationAgent:
             ri_t = ri0 * (1 + book_value_growth) ** yr
             pv_ri += ri_t / (1 + cost_of_equity) ** yr
 
+        # Calculate terminal value of residual income
         term_ri = (
             ri0
             * (1 + book_value_growth) ** (num_years + 1)

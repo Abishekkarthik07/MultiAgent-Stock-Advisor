@@ -1,7 +1,5 @@
-"""Helper function for DeepSeek R1 API call"""
+# Helper file for DeepSeek API call
 
-from typing import Literal
-from pydantic import BaseModel
 import requests, os, json, re, ast
 from dotenv import load_dotenv
 import traceback

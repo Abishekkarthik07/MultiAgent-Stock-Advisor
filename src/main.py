@@ -24,19 +24,15 @@ def preload_cache(tickers):
     print("✅ Cache preloaded.")
 
 
-def main():
-    tickers = ["AAPL", "MSFT"]
-    preload_cache(tickers)
+tickers = ["AAPL", "MSFT"]
+preload_cache(tickers)
 
-    agent = PortfolioManager(
-        start_date="2024-01-01", end_date="2024-12-31", tickers=tickers
-    )
+agent = PortfolioManager(
+    start_date="2024-01-01", end_date="2024-12-31", tickers=tickers
+)
 
-    # Analyze tickers
-    results = agent.analyze()
+# Analyze tickers
+results = agent.analyze()
 
-    print("Analysis Results:")
-    pprint(results.model_dump(), indent=2)
-
-
-main()
+print("Analysis Results:")
+pprint(results.model_dump(), indent=2)

@@ -1,0 +1,148 @@
+List of reference articles/papers/reads needed to understand the investment logic behind the implementation
+
+Charlie Munger
+
+1. "How to Invest like Charlie Munger: A Comprehensive Guide" by Picture Perfect Portfolios
+Link: https://www.pictureperfectportfolios.com/how-to-invest-like-charlie-munger/
+Summary: This guide breaks down Munger's core philosophy of investing in quality businesses at fair prices and the importance of a concentrated portfolio and operating within one's circle of competence.
+
+2. "Charlie Munger's 10 Key Principles" by Varchev Finance
+Link: https://www.varchev.com/charlie-munger-s-10-key-principles-that-everyone-should-follow/
+Summary: A concise but detailed list of Munger's essential tenets, including the importance of patience, decisiveness, and avoiding common psychological biases that lead to bad investment decisions.
+
+3. "A (Beginners) Guide to Charlie Munger's Mental Models" by Denis Bischof
+Link: https://denisbischof.com/charlie-munger-mental-models-beginners-guide/
+Summary: An excellent introduction to Munger's famous "latticework of mental models." It explains how drawing from different disciplines can help you think more clearly and make better decisions in investing and in life.
+
+4. "The Complete Investor: Charlie Munger" on Edelweiss Mutual Fund
+Link: https://www.edelweissmf.com/knowledge-center/article/The-complete-investor-Charlie-Munger
+Summary: This article explains Munger's influence on Warren Buffett and their joint shift away from classic "cigar butt" value investing toward focusing on high-quality, durable businesses.
+
+5. "Poor Charlie's Almanack" Summary Notes by Jim Bouman
+Link: http://www.jim-bouman.com/pdf/Poor-Charlies-Almanack-Summary.pdf
+Summary: A comprehensive PDF summary of the key takeaways from the quintessential book on Munger's philosophy. It presents his investing checklist and core principles in a structured, easy-to-read format.
+
+6. "Mastering Success: Navigating Within Your Circle of Competence" by Farnam Street
+Link: https://fs.blog/circle-of-competence/
+Summary: This in-depth piece focuses on one of Munger's most critical principles: understanding the boundaries of your knowledge. It explains why staying within your "circle of competence" is crucial for rational decision-making and avoiding costly mistakes.
+
+7. "Charlie Munger's Essential Filters for Award-Winning Investment Strategies" by Forth Capital
+Link: https://www.forthcapital.com/charliemungerfilters/
+Summary: This article details the specific "filters" Munger uses to evaluate companies, such as looking for a durable economic moat, high-quality management, and an understandable business model.
+
+
+Warren Buffett
+
+1. "How to Invest Like Warren Buffett" by Morningstar
+Link: https://www.morningstar.com/articles/890481/how-to-invest-like-warren-buffett
+Summary: This comprehensive guide breaks down Buffett's approach into five key principles: thinking like a business owner, seeking economic moats, and always buying with a margin of safety.
+
+2. "8 Essential Rules To Invest Like Warren Buffett" by Bankrate
+Link: https://www.bankrate.com/investing/how-to-invest-like-warren-buffett/
+Summary: A straightforward summary of Buffett's most important rules, complete with quotes from his letters to shareholders to illustrate his timeless wisdom on topics like fear, greed, and market timing.
+
+3. "Warren Buffett's Investment Strategy" by Unbiased
+Link: https://www.unbiased.co.uk/content/investing/investment-guides/warren-buffetts-investment-strategy
+Summary: This article explains the financial metrics Buffett uses to evaluate a company, such as Return on Equity (ROE), and his focus on qualitative factors like management quality.
+
+4. "Warren Buffett's Investment Model Guide" by Trade for Good
+Link: https://tradeforgood.com/warren-buffett-investment-model/
+Summary: A practical, step-by-step guide to Buffett's investment process, from identifying a business to calculating its intrinsic value and assessing its competitive advantage.
+
+5. "The influence of Benjamin Graham on Warren Buffett" by Trustnet
+Link: https://www.trustnet.com/news/12239618/the-influence-of-benjamin-graham-on-warren-buffett
+Summary: This piece provides crucial historical context, explaining how Buffett's style evolved from the strict deep-value approach of his mentor to his modern strategy of buying high-quality businesses.
+
+6. "Warren Buffett's Top 10 Investment Strategies Revealed" by Picture Perfect Portfolios
+Link: https://www.pictureperfectportfolios.com/warren-buffetts-top-10-investment-strategies-revealed/
+Summary: A list of ten key strategies, emphasizing the importance of simplicity, a wide economic moat, and the discipline to ignore short-term market noise.
+
+7. "Warren Buffett's annual letters: A treasure trove of investment wisdom" by Trustnet
+Link: https://www.trustnet.com/news/12211909/warren-buffetts-annual-letters-a-treasure-trove-of-investment-wisdom
+Summary: This article highlights the value of studying Buffett's annual letters, which serve as a masterclass in long-term investing, compounding, and capital allocation.
+
+8. "The Warren Buffett Way" a PDF guide by Simon Fraser University
+Link: https://www.sfu.ca/~poitras/Buffett_Paper.pdf
+Summary: An in-depth, academic-style guide to Buffett's philosophy, breaking down his specific checklists for evaluating businesses and explaining his long-term buy-and-hold approach.
+
+9. "How Warren Buffett's Right-Hand Man, Charlie Munger, Shaped Berkshire Hathaway" by Investopedia
+Link: https://www.investopedia.com/articles/investing/040115/how-charlie-munger-shaped-warren-buffett.asp
+Summary: This piece focuses on the transformative influence of Charlie Munger, who helped Buffett move beyond "cigar butt" investing to focus on exceptional businesses with strong competitive advantages.
+
+10. "Warren Buffett's 90/10 Strategy: A Simple Guide for Investors" by Investopedia
+Link: https://www.investopedia.com/warren-buffett-s-90-10-strategy-a-simple-guide-for-investors-4770335
+Summary: This article explains Buffett's simple but powerful advice for the average investor: putting 90% of assets into a low-cost S&P 500 index fund and 10% into short-term government bonds.
+
+
+Peter Lynch
+
+1. "How to Invest like Peter Lynch: The Complete Guide" by Picture Perfect Portfolios
+Link: https://www.pictureperfectportfolios.com/how-to-invest-like-peter-lynch/
+Summary: This comprehensive guide breaks down Lynch's core principles, including the importance of finding "multi-baggers," his emphasis on individual investor advantages over professionals, and the need to truly understand a company's business model.
+
+2. "Peter Lynch's 25 Golden Rules" by Moomoo
+Link: https://www.moomoo.com/au/learn/detail-peter-lynch-s-25-golden-rules-55169-220327158
+Summary: This article offers a summary of the 25 key takeaways from Lynch's classic book, One Up on Wall Street. It covers his advice on everything from avoiding "hot stocks" to the importance of patience and the psychology of investing.
+
+3. "Peter Lynch's Six Categories of Stocks" on Stock Analysis
+Link: https://www.stock-analysis.org/investing-guide/peter-lynch-six-categories-of-stocks/
+Summary: This piece details the six categories Lynch used to classify stocks—Slow Growers, Stalwarts, Fast Growers, Cyclicals, Turnarounds, and Asset Plays. It explains the characteristics of each category and how to approach them as an investor.
+
+4. "Implementing Peter Lynch's Stock-Picking Philosophy" by Tejwin
+Link: https://www.tejwin.com/en/insight/implementing-peter-lynchs-stock-picking-philosophy-a-quantitative-strategy-combining-growth-and-value/
+Summary: This article bridges the gap between Lynch's qualitative advice and a quantitative framework. It outlines a strategy for screening stocks based on his principles, such as low debt and strong earnings growth.
+
+5. "Peter Lynch: With an ROI of 29% Key Points for Selecting Stocks" by Futu Holdings
+Link: https://www.futunn.com/en/learn/detail-peter-lynch-with-a-fund-return-of-29-key-points-of-stock-selection-for-6-types-of-stocks-91342-231129033
+Summary: This article explains Lynch's investment philosophy by focusing on the specific indicators he used for each of his six stock categories, providing practical advice on how to evaluate companies based on their type.
+
+
+Ben Graham
+
+1. "Benjamin Graham: The Father of Value Investing" by Investopedia
+Link: https://www.investopedia.com/terms/b/bengraham.asp
+Summary: This comprehensive article introduces Graham's role as the "father of value investing" and breaks down his most important concepts, including the "margin of safety" and his famous "Mr. Market" metaphor.
+
+2. "Benjamin Graham's 'Margin of Safety' Principle" by StableBread
+Link: https://stablebread.com/margin-of-safety/
+Summary: A deep dive into Graham's most critical principle: the margin of safety. It explains why buying a stock for significantly less than its intrinsic value is the most important way to protect against errors, market fluctuations, and unforeseen risks.
+
+3. "The Intelligent Investor Book Summary" by You Exec
+Link: https://youexec.com/book-summaries/the-intelligent-investor-by-benjamin-graham
+Summary: A detailed summary of the key lessons from Graham's seminal book. It outlines the distinction between a true investor and a speculator, the concept of "Mr. Market," and the importance of disciplined, long-term thinking.
+
+4. "Value Investing: The Lessons of Benjamin Graham" by Columbia Business School
+Link: https://www8.gsb.columbia.edu/articles/chazen-global-insights/value-investing-lessons-benjamin-graham
+Summary: This article from Graham's alma mater, Columbia Business School, discusses his lasting legacy and the continued relevance of his teachings in modern finance. It explains how his work laid the groundwork for the field of security analysis.
+
+5. "The Intelligent Investor: The Two Types of Investors" by Khata Academy
+Link: https://khataacademy.com/np/blogs/finance/the-intelligent-investor-top-20-key-learnings/
+Summary: This summary highlights Graham's classification of investors into two types: defensive and enterprising. It explains the different strategies each type should follow and why it's crucial to understand your own temperament as an investor.
+
+
+Sentiment-Based Investing
+
+"Enhancing Trading Performance Through Sentiment Analysis with Large Language Models: Evidence from the S&P 500" by arXiv
+Link: https://arxiv.org/html/2507.09739v1
+Summary: This academic paper discusses how combining sentiment data from news articles with traditional forecasting models can improve a trading strategy. It provides a detailed look at how market sentiment, especially from real-time events, influences investor behavior and can be used to predict price changes.
+
+
+Valuation-Based Investing
+
+"Value Investing Definition, How It Works, Strategies, and Risks" by Investopedia
+Link: https://www.investopedia.com/terms/v/valueinvesting.asp
+Summary: This article explains the foundational principles of value investing as established by Benjamin Graham. It covers key metrics used to determine a stock's value, such as the price-to-earnings (P/E) ratio and price-to-book (P/B) ratio, and discusses the importance of the margin of safety.
+
+
+Technical Analysis
+
+"Technical Analysis: What It Is and How to Use It in Investing" by Investopedia
+Link: https://www.investopedia.com/terms/t/technicalanalysis.asp
+Summary: This reference provides a clear overview of technical analysis, explaining its underlying assumptions and how it differs from fundamental analysis. It details the various indicators and tools used, such as moving averages, support and resistance levels, and oscillators.
+
+
+Fundamental Analysis
+
+"Fundamental Analysis: Principles, Types, and How to Use It" by Investopedia
+Link: https://www.investopedia.com/terms/f/fundamentalanalysis.asp
+Summary: This article provides a detailed guide to fundamental analysis, explaining how to evaluate a company's financial health, business model, and competitive advantages. It contrasts this method with technical analysis and discusses the key qualitative and quantitative factors to consider.

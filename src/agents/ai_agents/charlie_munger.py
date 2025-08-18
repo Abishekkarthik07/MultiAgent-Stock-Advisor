@@ -12,19 +12,33 @@ from data.models import OutputSignal
 
 
 class CharlieMungerAgent:
+    """
+    AI agent implementing Charlie Munger's investing principles and mental models.
+    Focuses on moat strength, management quality, predictability, and valuation.
+    """
+
     def __init__(self, end_date, start_date):
+        """
+        Initialize agent with analysis period.
+        Args:
+            end_date: Analysis end date
+            start_date: Analysis start date (unused)
+        """
         self.end_date = end_date
+        self.start_date = start_date
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:
         """
-        Analyzes stocks using Charlie Munger's investing principles and mental models.
+        Analyze stocks using Charlie Munger's investing principles and mental models.
         Focuses on moat strength, management quality, predictability, and valuation.
+        Returns a dict of signals and reasoning for each ticker.
         """
 
         analysis_data = {}
         munger_analysis = {}
 
         for ticker in tickers:
+            # Fetch financial metrics and line items for analysis
             metrics = get_financial_metrics(
                 ticker, self.end_date, period="annual"
             )  # Munger looks at longer periods
@@ -53,22 +67,23 @@ class CharlieMungerAgent:
 
             market_cap = get_market_cap(ticker, self.end_date)
 
-            # Munger values management with skin in the game
+            # Munger values management with skin in the game (insider trades)
             insider_trades = get_insider_trades(
                 ticker,
                 self.end_date,
                 # Look back 2 years for insider trading patterns
-                start_date=None,
+                start_date=self.start_date,
             )
 
-            # Munger avoids businesses with frequent negative press
+            # Munger avoids businesses with frequent negative press (company news)
             company_news = get_company_news(
                 ticker,
                 self.end_date,
                 # Look back 1 year for news
-                start_date=None,
+                start_date=self.start_date,
             )
 
+            # Run all sub-analyses for Munger criteria
             moat_analysis = analyze_moat_strength(metrics, financial_line_items)
 
             management_analysis = analyze_management_quality(
@@ -100,6 +115,7 @@ class CharlieMungerAgent:
             else:
                 signal = "neutral"
 
+            # Store analysis details for LLM output
             analysis_data[ticker] = {
                 "signal": signal,
                 "score": total_score,
@@ -116,6 +132,7 @@ class CharlieMungerAgent:
                 ),
             }
 
+            # Generate Munger-style output using LLM
             munger_output = generate_munger_output(
                 ticker=ticker, analysis_data=analysis_data
             )
@@ -136,6 +153,7 @@ def analyze_moat_strength(metrics: list, financial_line_items: list) -> dict:
     - Pricing power (stable/improving gross margins)
     - Low capital requirements
     - Network effects and intangible assets (R&D investments, goodwill)
+    Returns score and details.
     """
     score = 0
     details = []
@@ -279,6 +297,7 @@ def analyze_management_quality(
     - Cash management efficiency
     - Candor and transparency
     - Long-term focus
+    Returns score and details.
     """
     score = 0
     details = []
@@ -497,8 +516,9 @@ def analyze_management_quality(
 
 def analyze_predictability(financial_line_items: list) -> dict:
     """
-    Assess the predictability of the business - Munger strongly prefers businesses
-    whose future operations and cashflows are relatively easy to predict.
+    Assess the predictability of the business.
+    Munger strongly prefers businesses whose future operations and cashflows are relatively easy to predict.
+    Returns score and details.
     """
     score = 0
     details = []
@@ -667,6 +687,7 @@ def calculate_munger_valuation(financial_line_items: list, market_cap: float) ->
     - Focus on owner earnings (approximated by FCF)
     - Simple multiple on normalized earnings
     - Prefer paying a fair price for a wonderful business
+    Returns score, details, and intrinsic value range.
     """
     score = 0
     details = []
@@ -786,6 +807,7 @@ def analyze_news_sentiment(news_items: list) -> str:
     """
     Simple qualitative analysis of recent news.
     Munger pays attention to significant news but doesn't overreact to short-term stories.
+    Returns a summary string.
     """
     if not news_items or len(news_items) == 0:
         return "No news data available"
@@ -796,7 +818,8 @@ def analyze_news_sentiment(news_items: list) -> str:
 
 def generate_munger_output(ticker: str, analysis_data: dict[str, any]) -> OutputSignal:
     """
-    Generates investment decisions in the style of Charlie Munger.
+    Generates investment decisions in the style of Charlie Munger using LLM.
+    Returns OutputSignal: { signal, confidence, reasoning }.
     """
     template = ChatPromptTemplate.from_messages(
         [

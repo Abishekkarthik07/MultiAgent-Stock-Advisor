@@ -35,7 +35,8 @@ with open(portfolio_path, "r") as f:
 
 initial_prices = {}
 for ticker in tickers:
-    prices_list = get_prices(ticker, "2023-07-01", start_date.strftime("%Y-%m-%d"))
+    one_month_before = (start_date - timedelta(days=30)).strftime("%Y-%m-%d")
+    prices_list = get_prices(ticker, one_month_before, start_date.strftime("%Y-%m-%d"))
     if prices_list:
         initial_prices[ticker] = prices_list[-1].close
     else:
@@ -61,7 +62,8 @@ for week in range(weeks):
     # Get latest prices for tickers at sim_end
     prices = {}
     for ticker in tickers:
-        prices_list = get_prices(ticker, "2023-07-01", sim_end)
+        one_month_before = (sim_end - timedelta(days=30)).strftime("%Y-%m-%d")
+        prices_list = get_prices(ticker, one_month_before, sim_end)
         if prices_list:
             prices[ticker] = prices_list[-1].close
         else:
@@ -94,7 +96,7 @@ for week in range(weeks):
             portfolio["positions"][ticker]["short"] -= qty
             portfolio["cash"] -= qty * price  # Pay cash to buy back shares
         elif action == "hold":
-            pass  # No change to portfolio
+            pass  # No change
 
     # Save updated portfolio
     with open(portfolio_path, "w") as f:
@@ -106,17 +108,21 @@ for week in range(weeks):
 
 # After simulation, print final value and increase
 with open(portfolio_path, "r") as f:
-    final_portfolio = json.load(f)
+    final_portfolio = json.load(f)  # read updated portfolio.json
+
 final_prices = {}
 for ticker in tickers:
-    prices_list = get_prices(ticker, "2023-07-01", sim_end)
+    one_month_before = (sim_end - timedelta(days=30)).strftime("%Y-%m-%d")
+    prices_list = get_prices(ticker, one_month_before, sim_end)
     if prices_list:
         final_prices[ticker] = prices_list[-1].close
     else:
         print(f"Warning: No price data for {ticker} before {sim_end}")
         final_prices[ticker] = 0.0
+
 final_value = final_portfolio["cash"] + sum(
     final_prices[t] * final_portfolio["positions"][t]["long"] for t in tickers
 )
+
 print(f"Final portfolio value after {weeks} weeks: ${final_value:.2f}")
 print(f"Increase in value: ${final_value - initial_value:.2f}")
