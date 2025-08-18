@@ -1,8 +1,8 @@
-import os, json
-from langchain_core.messages import HumanMessage
+import os, json, logging
+from datetime import datetime
 from langchain_core.prompts import ChatPromptTemplate
 
-from data.models import PortfolioDecision, PortfolioManagerOutput
+from data.models import PortfolioManagerOutput
 
 from agents.non_ai_agents.fundamentals import FundamentalsAgent
 from agents.non_ai_agents.sentiment import SentimentAgent
@@ -16,7 +16,22 @@ from agents.ai_agents.warren_buffett import WarrenBuffettAgent
 
 from agents.risk_manager import RiskManagementAgent
 
-from tools.llm import call_deepseek
+from tools.llm import call_deepseek_portfolio
+
+
+log_dir = os.path.join(os.path.dirname(__file__), "..", "logs")
+os.makedirs(log_dir, exist_ok=True)
+
+log_file = os.path.join(
+    log_dir, f"portfolio_manager_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+)
+
+logging.basicConfig(
+    filename=log_file,
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 
 class PortfolioManager:
@@ -35,65 +50,34 @@ class PortfolioManager:
         with open(portfolio_path, "r") as f:
             return json.load(f)
 
-    def load_analyst_signals(start_date, end_date, tickers):
+    def load_analyst_signals(self, start_date, end_date, tickers):
         analyst_signals = {}
-        try:
-            graham = BenGrahamAgent(end_date=end_date, start_date=start_date)
-            grahamOutput = graham.analyze(tickers)
-            analyst_signals["ben_graham"] = grahamOutput
-        except Exception as e:
-            print(f"Error occurred while loading graham analyst signals: {e}")
-        try:
-            munger = CharlieMungerAgent(end_date=end_date, start_date=start_date)
-            mungerOutput = munger.analyze(tickers)
-            analyst_signals["charlie_munger"] = mungerOutput
-        except Exception as e:
-            print(f"Error occurred while loading munger analyst signals: {e}")
-        try:
-            lynch = PeterLynchAgent(end_date=end_date, start_date=start_date)
-            lynchOutput = lynch.analyze(tickers)
-            analyst_signals["peter_lynch"] = lynchOutput
-        except Exception as e:
-            print(f"Error occurred while loading lynch analyst signals: {e}")
-        try:
-            buffett = WarrenBuffettAgent(end_date=end_date, start_date=start_date)
-            buffettOutput = buffett.analyze(tickers)
-            analyst_signals["warren_buffett"] = buffettOutput
-        except Exception as e:
-            print(f"Error occurred while loading buffett analyst signals: {e}")
-        try:
-            fundamentals = FundamentalsAgent(end_date=end_date, start_date=start_date)
-            fundamentalsOutput = fundamentals.analyze(tickers)
-            analyst_signals["fundamentals"] = fundamentalsOutput
-        except Exception as e:
-            print(f"Error occurred while loading fundamentals analyst signals: {e}")
-        try:
-            sentiment = SentimentAgent(end_date=end_date, start_date=start_date)
-            sentimentOutput = sentiment.analyze(tickers)
-            analyst_signals["sentiment"] = sentimentOutput
-        except Exception as e:
-            print(f"Error occurred while loading sentiment analyst signals: {e}")
-        try:
-            technicals = TechnicalAgent(end_date=end_date, start_date=start_date)
-            technicalsOutput = technicals.analyze(tickers)
-            analyst_signals["technicals"] = technicalsOutput
-        except Exception as e:
-            print(f"Error occurred while loading technicals analyst signals: {e}")
-        try:
-            valuation = ValuationAgent(end_date=end_date, start_date=start_date)
-            valuationOutput = valuation.analyze(tickers)
-            analyst_signals["valuation"] = valuationOutput
-        except Exception as e:
-            print(f"Error occurred while loading valuation analyst signals: {e}")
-        try:
-            risk = RiskManagementAgent(end_date=end_date, start_date=start_date)
-            riskOutput = risk.analyze(tickers)
-            analyst_signals["risk"] = riskOutput
-        except Exception as e:
-            print(f"Error occurred while loading risk analyst signals: {e}")
+        agents = [
+            ("ben_graham", BenGrahamAgent),
+            ("charlie_munger", CharlieMungerAgent),
+            ("peter_lynch", PeterLynchAgent),
+            ("warren_buffett", WarrenBuffettAgent),
+            ("fundamentals", FundamentalsAgent),
+            ("sentiment", SentimentAgent),
+            ("technicals", TechnicalAgent),
+            ("valuation", ValuationAgent),
+            ("risk", RiskManagementAgent),
+        ]
+
+        for name, AgentClass in agents:
+            try:
+                agent = AgentClass(end_date=end_date, start_date=start_date)
+                output = agent.analyze(tickers)
+                analyst_signals[name] = output
+                logger.info(
+                    f"✅ Agent {name} output:\n{json.dumps(output, indent=2, default=str)}"
+                )
+            except Exception as e:
+                logger.error(f"❌ Error in agent {name}: {e}", exc_info=True)
+
         return analyst_signals
 
-    def analyze(self) -> dict[str, dict]:
+    def analyze(self) -> PortfolioManagerOutput:
         # Get position limits, current prices, and signals for every ticker
         position_limits = {}
         current_prices = {}
@@ -273,4 +257,22 @@ def generate_trading_decision(
         {"role": role_map.get(m.type, "user"), "content": m.content} for m in messages
     ]
 
-    return call_deepseek(messages=formatted_messages)
+    logger.info(
+        "📤 Prompt sent to DeepSeek:\n%s", json.dumps(formatted_messages, indent=2)
+    )
+
+    result = call_deepseek_portfolio(messages=formatted_messages)
+
+    # 🔹 Log the PortfolioManagerOutput object
+    try:
+        logger.info(
+            "📥 PortfolioManagerOutput received:\n%s",
+            json.dumps(result.dict(), indent=2),
+        )
+    except Exception:
+        logger.warning(
+            "Could not serialize PortfolioManagerOutput, logging raw object."
+        )
+        logger.info(str(result))
+
+    return result

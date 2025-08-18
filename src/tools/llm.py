@@ -6,7 +6,7 @@ import requests, os, json, re, ast
 from dotenv import load_dotenv
 import traceback
 from typing import Dict, Any
-from data.models import OutputSignal
+from data.models import OutputSignal, PortfolioManagerOutput
 
 
 def clean_and_parse_json(content: str) -> Dict[Any, Any]:
@@ -164,3 +164,31 @@ def call_deepseek(messages: list[dict], max_retries: int = 3) -> OutputSignal:
                     confidence=0.0,
                     reasoning=f"Error in generating analysis: {e}",
                 )
+
+
+def call_deepseek_portfolio(messages: list[dict], max_retries: int = 3) -> OutputSignal:
+    load_dotenv()
+    api_key = os.environ.get("DEEPSEEK_API_KEY")
+    url = "https://api.deepseek.com/v1/chat/completions"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    payload = {"model": "deepseek-chat", "messages": messages}
+
+    for attempt in range(max_retries):
+        try:
+            response = requests.post(url, headers=headers, json=payload)
+            response.raise_for_status()
+            data = response.json()
+
+            if "choices" not in data:
+                raise ValueError(f"DeepSeek response missing choices: {data}")
+
+            content = data["choices"][0]["message"]["content"].strip()
+            # print("RAW CONTENT FROM DEEPSEEK:\n", repr(content))
+            result_json = safe_parse(content)
+            return PortfolioManagerOutput(**result_json)
+
+        except Exception as e:
+            if attempt == max_retries - 1:
+                print(f"Error in DeepSeek R1 call after {max_retries} attempts: {e}")
+                traceback.print_exc()
+                return None

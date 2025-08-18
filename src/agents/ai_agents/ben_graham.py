@@ -8,7 +8,7 @@ import math
 
 class BenGrahamAgent:
 
-    def __init__(self, end_date):
+    def __init__(self, end_date, start_date):
         self.end_date = end_date
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:

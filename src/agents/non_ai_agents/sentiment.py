@@ -6,7 +6,7 @@ import numpy as np
 class SentimentAgent:
     """Simplified sentiment analysis agent that uses cached data."""
 
-    def __init__(self, end_date):
+    def __init__(self, end_date, start_date):
         self.end_date = end_date
 
     def analyze(self, tickers: list[str]) -> dict[str, dict]:
