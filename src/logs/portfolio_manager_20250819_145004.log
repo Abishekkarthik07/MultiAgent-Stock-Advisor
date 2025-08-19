@@ -1,0 +1,571 @@
+2025-08-19 14:52:11,060 [INFO] \u2705 Agent ben_graham output:
+{
+  "AAPL": {
+    "signal": "bearish",
+    "confidence": 65.0,
+    "reasoning": "The stock fails to meet Benjamin Graham's core principles for investment. The current price trades at an 87.8% premium to the Graham Number of $23.39, offering no margin of safety whatsoever. Financially, the company shows weakness with a current ratio of 0.99, falling well below Graham's minimum threshold of 2.0, indicating inadequate liquidity. The debt ratio of 0.82 is excessively high by Graham's conservative standards, suggesting overleverage. While earnings have been positive and growing, and dividends have been paid consistently, these positive factors are overwhelmingly negated by the severe overvaluation and poor financial strength. Graham would reject this security based on the absence of a margin of safety and inadequate balance sheet protection."
+  },
+  "MSFT": {
+    "signal": "neutral",
+    "confidence": 45.0,
+    "reasoning": "While Microsoft demonstrates several positive Graham characteristics including consistent positive earnings growth across all periods, a current ratio of 1.77 approaching the preferred 2.0 threshold, and a conservative debt ratio of 0.50 that meets Graham's standards, the valuation presents a significant concern. The Graham Number calculation of $77.83 indicates the stock trades at a substantial 79.29% premium to intrinsic value, completely eliminating the margin of safety that is fundamental to Graham's approach. The absence of any discount to net current asset value further compounds this valuation issue. The dividend history provides some comfort, but without a proper margin of safety, the investment fails to meet Graham's most critical criterion. The moderately strong financial position cannot compensate for the excessive valuation premium."
+  },
+  "TSLA": {
+    "signal": "bearish",
+    "confidence": 85.0,
+    "reasoning": "Tesla fails to meet Benjamin Graham's fundamental investment criteria on multiple critical dimensions. The stock trades at $248.48, representing a staggering 81.56% premium to the calculated Graham Number of $45.83, completely eliminating any margin of safety. While the current ratio of 1.73 shows moderate liquidity strength and the debt ratio of 0.40 falls within Graham's conservative threshold, these positive factors are overwhelmed by severe valuation concerns. Most alarmingly, Tesla's earnings history shows negative EPS in multiple periods, violating Graham's requirement for consistent profitability. The absence of dividend payments further reduces the safety margin. The net current asset value per share of $2.08 represents only 0.8% of the current market price, providing no meaningful asset protection. This combination of speculative valuation, inconsistent earnings, and complete lack of margin of safety makes Tesla unsuitable for the defensive investor according to Graham's principles."
+  },
+  "NVDA": {
+    "signal": "neutral",
+    "confidence": 45.0,
+    "reasoning": "While NVDA demonstrates excellent financial strength with a current ratio of 3.52 (well above Graham's minimum 2.0 threshold) and a conservative debt ratio of 0.46 (under Graham's preferred 0.50 maximum), the valuation presents a severe problem. The stock trades at a massive 95.33% premium to the Graham Number of $1.90, offering absolutely no margin of safety. The NCAV per share of $0.16 represents only 0.4% of the current price, eliminating any net-net value opportunity. Although earnings have been consistently positive and growing, and the dividend record provides some additional safety, the extreme overvaluation relative to Graham's conservative metrics prevents a bullish recommendation. The absence of any meaningful margin of safety forces a neutral stance despite the company's strong operational and financial characteristics."
+  }
+}
+2025-08-19 14:53:25,838 [INFO] \u2705 Agent charlie_munger output:
+{
+  "AAPL": {
+    "signal": "neutral",
+    "confidence": 65.0,
+    "reasoning": "This is a classic case of a wonderful business at a terrible price. The moat analysis shows everything we like - 40% gross margins, >15% ROIC consistently, and low capital requirements. That's the kind of durable competitive advantage we'd pay up for. Management gets mixed marks - they're shareholder-friendly with buybacks but carrying too much debt at 1.79 D/E ratio. The predictability is excellent with consistent cash generation. But here's the rub: at a 2.9% FCF yield trading at a 56% premium to reasonable value, we're being asked to pay champagne prices for what's already priced like champagne. As I always say, 'No matter how wonderful a business is, it's not worth an infinite price.' The inversion principle tells us to avoid overpaying more than almost anything else. We'd rather miss this opportunity than risk permanent capital impairment at these valuations. Wonderful business, wrong price - we'll wait for a margin of safety."
+  },
+  "MSFT": {
+    "signal": "neutral",
+    "confidence": 45.0,
+    "reasoning": "Microsoft has many wonderful qualities - excellent 66.7% gross margins showing pricing power, consistent >15% ROIC demonstrating a durable moat, and superb cash conversion with FCF/NI of 1.22. The management deserves praise for conservative debt (D/E 0.29), massive cash reserves (53% of revenue), and reducing share count. However, the valuation is simply insane - paying a 71.6% premium for a 1.9% FCF yield is like buying a fine painting at Sotheby's during a speculative frenzy. Applying basic microeconomics, even the best businesses become poor investments when overpriced. Using inversion, I ask: 'What could go wrong?' The high capital requirements (10% capex/revenue) mean this business must constantly reinvest just to maintain position. At this price, you're betting everything goes perfectly forever. As I've often said, 'No matter how wonderful a business is, it's not worth an infinite price.' Wait for a margin of safety."
+  },
+  "TSLA": {
+    "signal": "bearish",
+    "confidence": 85.0,
+    "reasoning": "This business fails nearly every test of a wonderful company. Applying basic microeconomics, we see limited pricing power with gross margins near zero - competitors can easily undercut them. The mental model of competitive destruction suggests they're in a capital-intensive race where returns will likely remain poor (only 3/10 periods with >15% ROIC). When we invert the problem, we avoid unpredictable businesses: operating income positive in just 4/10 periods, wildly volatile margins, and positive FCF in only half the periods. At a 92% premium to reasonable value with a pathetic 0.5% FCF yield, you're paying a fortune for hope rather than proven economics. As I've often said, it's far better to buy a wonderful company at a fair price than a fair company at a wonderful price - and this isn't even a fair company."
+  },
+  "NVDA": {
+    "signal": "neutral",
+    "confidence": 45.0,
+    "reasoning": "This is a classic case of a wonderful business at a terrible price. The moat is decent - 59% gross margins and low capital requirements show pricing power and scalability. Management is reasonably prudent with debt and cash conversion. But here's where basic microeconomics meets psychology: everyone sees the AI story, so the price reflects perfection. A 0.5% FCF yield means you're paying 200 years of current cash flow! I'd invert this: instead of asking 'how much can NVDA grow?', ask 'what could go wrong?' High volatility in margins and revenue suggests this isn't the predictable cash machine we want. At this valuation, you need everything to go right for a decade - and as I've often said, the world isn't that obliging. Wonderful business, foolish price."
+  }
+}
+2025-08-19 14:54:44,603 [INFO] \u2705 Agent peter_lynch output:
+{
+  "AAPL": {
+    "signal": "bullish",
+    "confidence": 75.0,
+    "reasoning": "Well, look here - Apple's got that PEG ratio of just 0.11, which is downright fantastic! When you see a PEG under 1, that's like finding a twenty-dollar bill in an old pair of jeans. Their earnings growth of nearly 280% is the kind of explosive growth that makes you sit up and take notice - that's ten-bagger territory if they can keep anything close to that pace. Now, I've seen Apple products everywhere - my kids wouldn't dream of using anything else, and that's the kind of 'invest in what you know' story I love. The negatives? Sure, that debt-to-equity of 1.79 gives me pause - too much leverage makes me nervous, and the insider selling pattern isn't ideal. But with operating margins near 30% and free cash flow that could buy a small country, this company is printing money. The growth story here is just too compelling to ignore despite the debt concerns."
+  },
+  "MSFT": {
+    "signal": "bullish",
+    "confidence": 85.0,
+    "reasoning": "Well now, this is exactly the kind of company I love to find! Microsoft is that rare combination of a business I understand completely - my kids use their products every day, from Xbox to Office - and it's growing like a weed. That PEG ratio of 0.15 is simply outstanding - when you see earnings growing at 265% while the P/E is only 38, you've got growth at a very reasonable price. This thing has ten-bagger written all over it if they can maintain even half that growth rate. The fundamentals are rock-solid too - low debt at 0.29 debt-to-equity, fantastic operating margins over 43%, and generating nearly $60 billion in free cash flow! That's the kind of financial muscle that lets a company invest in future growth. Sure, there's some insider selling and a few negative headlines, but when you've got earnings exploding like this and the stock still reasonably priced, those are just noise. This is one of those stocks you could put away for your kids' college fund and sleep well at night."
+  },
+  "TSLA": {
+    "signal": "neutral",
+    "confidence": 55.0,
+    "reasoning": "Well, Tesla's got that 'wow' factor - you see their cars everywhere and the growth numbers are absolutely spectacular with revenue up nearly 3000% and earnings exploding over 3100%. That's the kind of ten-bagger potential we love to see. The fundamentals are solid too - low debt, good cash flow, decent margins. But here's the rub: that P/E of 52 makes me nervous. Without a reliable PEG ratio because of those past negative earnings, it's hard to say if we're getting growth at a reasonable price. Plus, when insiders are selling nearly 9 times more than they're buying, that tells me something - the folks who know the company best aren't loading up. The story is fantastic, but the price might be getting ahead of itself. I'd want to see that valuation come down a bit before getting really excited."
+  },
+  "NVDA": {
+    "signal": "bullish",
+    "confidence": 75.0,
+    "reasoning": "Well, NVDA is a classic growth story\u2014everyone and their brother is talking about AI, and these numbers are just eye-popping. Revenue up 553% and earnings up 847%? That's the kind of explosive growth you dream about. And the PEG ratio is a steal at 0.27\u2014way below 1, which tells me the stock is cheap relative to its growth. That's a ten-bagger in the making if I've ever seen one. Fundamentals are solid too: moderate debt, good cash flow, and margins that aren't sky-high but leave room. Now, the negatives: insiders are selling more than buying, which always makes me scratch my head a bit, and there's some noise in the headlines. But honestly, if my kids are using AI for homework and gamers won't stop raving about their graphics cards, I'm willing to overlook a little insider profit-taking. This one's a buy."
+  }
+}
+2025-08-19 14:56:12,039 [INFO] \u2705 Agent warren_buffett output:
+{
+  "AAPL": {
+    "signal": "neutral",
+    "confidence": 45.0,
+    "reasoning": "Well, now, Apple is a business I understand quite well - it's not some complex technology company to me, but rather a consumer products company with an ecosystem that creates wonderful switching costs. That's why I own it in our portfolio. But here's the thing: at today's price, the arithmetic just doesn't work for me.\n\nFirst, the moat is still strong - that 157% return on equity over 10 periods tells you they've got something special. People are locked into that ecosystem, and they keep coming back. The management has been shareholder-friendly with buybacks and dividends, which I appreciate.\n\nBut look at the numbers: they want me to pay 29 times earnings for a company growing at just 1%? That's like paying top dollar for a racehorse that's decided to trot. The margin of safety is negative 65% - meaning we're paying more than twice what my conservative intrinsic value calculation suggests. That's not investing; that's speculating on future multiple expansion.\n\nThe debt situation gives me pause too - 3.8 times debt to equity is higher than I'd like for a business that should be throwing off cash. And while the operating margins are decent at 30%, they're not expanding like they used to.\n\nHere's the bottom line: Apple is a wonderful business, but it's not a wonderful investment at this price. I'd need to see either a significant price decline or much stronger growth prospects to get interested. As I always say, 'Price is what you pay, value is what you get.' Right now, the price is too high for the value you're getting. I'd rather sit on the sidelines and wait for a better opportunity."
+  },
+  "MSFT": {
+    "signal": "bearish",
+    "confidence": 25.0,
+    "reasoning": "Well, let me tell you something about Microsoft. First, this falls outside my traditional circle of competence. I've always said risk comes from not knowing what you're doing, and software is a complex, rapidly changing business that I don't fully understand. It's not like Coca-Cola where I can see the moat clearly - people will still be drinking Coke in 20 years, but who knows what software will look like?\n\nNow, looking at the numbers - they do show some positive signs. A 38% return on equity is respectable, and they've maintained strong operating margins around 45%. That suggests some pricing power, which I like. The management seems shareholder-friendly with share repurchases and dividends, and they've grown book value consistently at about 5% annually.\n\nBut here's the problem: the valuation is absolutely astronomical. They're asking me to pay nearly $2.8 trillion for a business that my conservative intrinsic value calculation shows is worth maybe $835 billion. That's a negative 70% margin of safety! At 33 times earnings and 12 times sales, you're paying for perfection and then some.\n\nThis reminds me of the tech bubble days - wonderful businesses at terrible prices. I'd rather miss an opportunity than lose money permanently. Microsoft may be a fine company, but at this price, it's speculation, not investment. I'll stick with businesses I understand that are selling at reasonable prices."
+  },
+  "TSLA": {
+    "signal": "bearish",
+    "confidence": 15.0,
+    "reasoning": "Well, let me tell you something about Tesla. First and most importantly, this falls outside my circle of competence. I don't understand the electric vehicle business well enough - it's capital intensive, subject to rapid technological change, and faces intense competition from every major automaker and new entrants. That's exactly the kind of business I avoid. As I've said, 'Risk comes from not knowing what you're doing.'\n\nNow, looking at the numbers: Tesla trades at a P/E of 52.67 while my intrinsic value calculation shows it's trading at more than five times what I'd consider a reasonable price. The margin of safety is negative 82% - that's not a margin of safety, that's speculation. The operating margin of 10.5% is weak compared to businesses I like - Coca-Cola operates at 30% margins, Apple at 31%. \n\nThe management concerns me - they're issuing new stock instead of buying back shares, and there's no dividend history. That's not shareholder-friendly capital allocation. While the ROE looks decent at 27.9%, it's inconsistent and the earnings growth pattern is all over the place. \n\nThe automotive business has always been tough - high fixed costs, union issues, cyclical demand. Electric vehicles may be the future, but I can't predict which companies will win that race. I'd rather own the railroad that transports the cars or the utility that powers them than the car company itself.\n\nAt nearly $800 billion market cap, the market is pricing in perfection. I'll stick with businesses I understand that throw off consistent cash flows. This one's not for me."
+  },
+  "NVDA": {
+    "signal": "bearish",
+    "confidence": 15.0,
+    "reasoning": "Well, I've looked at this NVIDIA situation, and I have to tell you - this falls squarely outside my circle of competence. I've always said 'risk comes from not knowing what you're doing,' and semiconductor manufacturing is about as far from See's Candies or Coca-Cola as you can get. The technology changes so rapidly that I can't predict what this business will look like in 10 years, let alone 20.\n\nNow, looking at the numbers - yes, they show spectacular recent growth with 83% earnings growth and 37% revenue growth. The ROE of 70% is impressive, and they have strong operating margins around 47%. But here's the problem: this looks like what I'd call a 'lottery ticket' business. The consistency analysis shows 'inconsistent earnings growth pattern' - that's Wall Street speak for 'we don't know if this is sustainable.'\n\nThe valuation is absolutely astronomical. They're asking me to pay $1 trillion for a business that my conservative intrinsic value calculation shows is worth about $289 billion. That's a negative 71% margin of safety! At 53 times earnings and 22 times sales, you're paying for perfection that may never materialize.\n\nWhile management seems shareholder-friendly with share repurchases and some dividends, the fundamental issue remains: I don't understand the durability of their competitive advantage. The semiconductor industry has historically been cyclical and capital-intensive with fierce competition. Even if they have a temporary lead in AI chips, history shows these advantages can evaporate quickly.\n\nI'd rather miss out on the potential upside than risk permanent capital loss on something I don't understand. There are plenty of wonderful businesses trading at reasonable prices that I do understand - that's where I put Berkshire's money."
+  }
+}
+2025-08-19 14:56:12,042 [INFO] \u2705 Agent fundamentals output:
+{
+  "AAPL": {
+    "signal": "neutral",
+    "confidence": 25,
+    "reasoning": {
+      "profitability_signal": {
+        "signal": "bullish",
+        "details": "ROE: 156.00%, Net Margin: 26.20%, Op Margin: 30.71%"
+      },
+      "growth_signal": {
+        "signal": "neutral",
+        "details": "Revenue Growth: 0.63%, Earnings Growth: 4.04%"
+      },
+      "financial_health_signal": {
+        "signal": "neutral",
+        "details": "Current Ratio: 1.07, D/E: 3.77"
+      },
+      "price_ratios_signal": {
+        "signal": "bearish",
+        "details": "P/E: 29.67, P/B: 40.41, P/S: 7.76"
+      }
+    }
+  },
+  "MSFT": {
+    "signal": "bearish",
+    "confidence": 50,
+    "reasoning": {
+      "profitability_signal": {
+        "signal": "bullish",
+        "details": "ROE: 38.40%, Net Margin: 36.30%, Op Margin: 45.53%"
+      },
+      "growth_signal": {
+        "signal": "bearish",
+        "details": "Revenue Growth: 4.25%, Earnings Growth: 7.06%"
+      },
+      "financial_health_signal": {
+        "signal": "neutral",
+        "details": "Current Ratio: 1.22, D/E: 0.97"
+      },
+      "price_ratios_signal": {
+        "signal": "bearish",
+        "details": "P/E: 33.86, P/B: 11.73, P/S: 12.28"
+      }
+    }
+  },
+  "TSLA": {
+    "signal": "neutral",
+    "confidence": 25,
+    "reasoning": {
+      "profitability_signal": {
+        "signal": "neutral",
+        "details": "ROE: 27.90%, Net Margin: 15.50%, Op Margin: 10.49%"
+      },
+      "growth_signal": {
+        "signal": "bullish",
+        "details": "Revenue Growth: 0.89%, Earnings Growth: 39.43%"
+      },
+      "financial_health_signal": {
+        "signal": "neutral",
+        "details": "Current Ratio: 1.73, D/E: 0.69"
+      },
+      "price_ratios_signal": {
+        "signal": "bearish",
+        "details": "P/E: 52.67, P/B: 12.61, P/S: 8.16"
+      }
+    }
+  },
+  "NVDA": {
+    "signal": "bullish",
+    "confidence": 75,
+    "reasoning": {
+      "profitability_signal": {
+        "signal": "bullish",
+        "details": "ROE: 70.40%, Net Margin: 42.10%, Op Margin: 47.38%"
+      },
+      "growth_signal": {
+        "signal": "bullish",
+        "details": "Revenue Growth: 37.30%, Earnings Growth: 82.93%"
+      },
+      "financial_health_signal": {
+        "signal": "bullish",
+        "details": "Current Ratio: 3.59, D/E: 0.63"
+      },
+      "price_ratios_signal": {
+        "signal": "bearish",
+        "details": "P/E: 52.96, P/B: 30.07, P/S: 22.29"
+      }
+    }
+  }
+}
+2025-08-19 14:56:12,160 [INFO] \u2705 Agent sentiment output:
+{
+  "AAPL": {
+    "signal": "bearish",
+    "confidence": 62.9,
+    "reasoning": {
+      "insider_trading": {
+        "signal": "bearish",
+        "confidence": 63,
+        "metrics": {
+          "total_trades": 1000,
+          "bullish_trades": 371,
+          "bearish_trades": 629,
+          "weight": 0.3,
+          "weighted_bullish": 111.3,
+          "weighted_bearish": 188.7
+        }
+      },
+      "news_sentiment": {
+        "signal": "neutral",
+        "confidence": 0,
+        "metrics": {
+          "total_articles": 0,
+          "bullish_articles": 0,
+          "bearish_articles": 0,
+          "neutral_articles": 0,
+          "weight": 0.7,
+          "weighted_bullish": 0.0,
+          "weighted_bearish": 0.0
+        }
+      },
+      "combined_analysis": {
+        "total_weighted_bullish": 111.3,
+        "total_weighted_bearish": 188.7,
+        "signal_determination": "Bearish based on weighted signal comparison"
+      }
+    }
+  },
+  "MSFT": {
+    "signal": "bullish",
+    "confidence": 75.3,
+    "reasoning": {
+      "insider_trading": {
+        "signal": "bullish",
+        "confidence": 75,
+        "metrics": {
+          "total_trades": 1000,
+          "bullish_trades": 753,
+          "bearish_trades": 247,
+          "weight": 0.3,
+          "weighted_bullish": 225.9,
+          "weighted_bearish": 74.1
+        }
+      },
+      "news_sentiment": {
+        "signal": "neutral",
+        "confidence": 0,
+        "metrics": {
+          "total_articles": 0,
+          "bullish_articles": 0,
+          "bearish_articles": 0,
+          "neutral_articles": 0,
+          "weight": 0.7,
+          "weighted_bullish": 0.0,
+          "weighted_bearish": 0.0
+        }
+      },
+      "combined_analysis": {
+        "total_weighted_bullish": 225.9,
+        "total_weighted_bearish": 74.1,
+        "signal_determination": "Bullish based on weighted signal comparison"
+      }
+    }
+  },
+  "TSLA": {
+    "signal": "bearish",
+    "confidence": 88.5,
+    "reasoning": {
+      "insider_trading": {
+        "signal": "bearish",
+        "confidence": 88,
+        "metrics": {
+          "total_trades": 1000,
+          "bullish_trades": 115,
+          "bearish_trades": 885,
+          "weight": 0.3,
+          "weighted_bullish": 34.5,
+          "weighted_bearish": 265.5
+        }
+      },
+      "news_sentiment": {
+        "signal": "neutral",
+        "confidence": 0,
+        "metrics": {
+          "total_articles": 0,
+          "bullish_articles": 0,
+          "bearish_articles": 0,
+          "neutral_articles": 0,
+          "weight": 0.7,
+          "weighted_bullish": 0.0,
+          "weighted_bearish": 0.0
+        }
+      },
+      "combined_analysis": {
+        "total_weighted_bullish": 34.5,
+        "total_weighted_bearish": 265.5,
+        "signal_determination": "Bearish based on weighted signal comparison"
+      }
+    }
+  },
+  "NVDA": {
+    "signal": "bearish",
+    "confidence": 51.1,
+    "reasoning": {
+      "insider_trading": {
+        "signal": "bearish",
+        "confidence": 51,
+        "metrics": {
+          "total_trades": 1000,
+          "bullish_trades": 489,
+          "bearish_trades": 511,
+          "weight": 0.3,
+          "weighted_bullish": 146.7,
+          "weighted_bearish": 153.3
+        }
+      },
+      "news_sentiment": {
+        "signal": "neutral",
+        "confidence": 0,
+        "metrics": {
+          "total_articles": 0,
+          "bullish_articles": 0,
+          "bearish_articles": 0,
+          "neutral_articles": 0,
+          "weight": 0.7,
+          "weighted_bullish": 0.0,
+          "weighted_bearish": 0.0
+        }
+      },
+      "combined_analysis": {
+        "total_weighted_bullish": 146.7,
+        "total_weighted_bearish": 153.3,
+        "signal_determination": "Bearish based on weighted signal comparison"
+      }
+    }
+  }
+}
+2025-08-19 14:56:18,234 [INFO] \u2705 Agent technicals output:
+{
+  "AAPL": {
+    "signal": "neutral",
+    "confidence": 0,
+    "reasoning": {
+      "error": "Insufficient price data"
+    }
+  },
+  "MSFT": {
+    "signal": "neutral",
+    "confidence": 0,
+    "reasoning": {
+      "error": "Insufficient price data"
+    }
+  },
+  "TSLA": {
+    "signal": "neutral",
+    "confidence": 0,
+    "reasoning": {
+      "error": "Insufficient price data"
+    }
+  },
+  "NVDA": {
+    "signal": "neutral",
+    "confidence": 0,
+    "reasoning": {
+      "error": "Insufficient price data"
+    }
+  }
+}
+2025-08-19 14:56:24,462 [INFO] \u2705 Agent valuation output:
+{
+  "AAPL": {
+    "signal": "bearish",
+    "confidence": 85,
+    "reasoning": {
+      "dcf_analysis": {
+        "signal": "bearish",
+        "details": "Value: $1,484,812,573,022.42, Market Cap: $2,994,371,342,560.00, Gap: -50.4%"
+      },
+      "owner_earnings_analysis": {
+        "signal": "bearish",
+        "details": "Value: $740,793,685,723.28, Market Cap: $2,994,371,342,560.00, Gap: -75.3%"
+      },
+      "ev_ebitda_analysis": {
+        "signal": "neutral",
+        "details": "Value: $2,686,821,908,304.00, Market Cap: $2,994,371,342,560.00, Gap: -10.3%"
+      },
+      "residual_income_analysis": {
+        "signal": "bearish",
+        "details": "Value: $2,445,436,316,793.26, Market Cap: $2,994,371,342,560.00, Gap: -18.3%"
+      }
+    }
+  },
+  "MSFT": {
+    "signal": "bearish",
+    "confidence": 85,
+    "reasoning": {
+      "dcf_analysis": {
+        "signal": "bearish",
+        "details": "Value: $1,062,232,135,167.48, Market Cap: $2,794,827,926,197.00, Gap: -62.0%"
+      },
+      "owner_earnings_analysis": {
+        "signal": "bearish",
+        "details": "Value: $1,444,301,343,719.71, Market Cap: $2,794,827,926,197.00, Gap: -48.3%"
+      },
+      "ev_ebitda_analysis": {
+        "signal": "neutral",
+        "details": "Value: $2,521,241,333,577.30, Market Cap: $2,794,827,926,197.00, Gap: -9.8%"
+      },
+      "residual_income_analysis": {
+        "signal": "bearish",
+        "details": "Value: $1,072,142,955,932.10, Market Cap: $2,794,827,926,197.00, Gap: -61.6%"
+      }
+    }
+  },
+  "TSLA": {
+    "signal": "bearish",
+    "confidence": 85,
+    "reasoning": {
+      "dcf_analysis": {
+        "signal": "bearish",
+        "details": "Value: $228,660,188,376.04, Market Cap: $789,898,387,236.00, Gap: -71.1%"
+      },
+      "owner_earnings_analysis": {
+        "signal": "bearish",
+        "details": "Value: $620,712,020,432.66, Market Cap: $789,898,387,236.00, Gap: -21.4%"
+      },
+      "ev_ebitda_analysis": {
+        "signal": "neutral",
+        "details": "Value: $712,062,448,512.40, Market Cap: $789,898,387,236.00, Gap: -9.9%"
+      },
+      "residual_income_analysis": {
+        "signal": "bearish",
+        "details": "Value: $252,651,249,864.76, Market Cap: $789,898,387,236.00, Gap: -68.0%"
+      }
+    }
+  },
+  "NVDA": {
+    "signal": "bullish",
+    "confidence": 69,
+    "reasoning": {
+      "dcf_analysis": {
+        "signal": "bullish",
+        "details": "Value: $3,355,682,707,763.61, Market Cap: $1,000,350,000,000.00, Gap: 235.5%"
+      },
+      "owner_earnings_analysis": {
+        "signal": "bullish",
+        "details": "Value: $1,401,889,941,484.04, Market Cap: $1,000,350,000,000.00, Gap: 40.1%"
+      },
+      "ev_ebitda_analysis": {
+        "signal": "neutral",
+        "details": "Value: $899,818,700,000.00, Market Cap: $1,000,350,000,000.00, Gap: -10.0%"
+      },
+      "residual_income_analysis": {
+        "signal": "bearish",
+        "details": "Value: $455,996,916,347.54, Market Cap: $1,000,350,000,000.00, Gap: -54.4%"
+      }
+    }
+  }
+}
+2025-08-19 14:56:24,500 [INFO] \u2705 Agent risk output:
+{
+  "AAPL": {
+    "remaining_position_limit": 188.78886720358406,
+    "current_price": 185.56,
+    "volatility_metrics": {
+      "daily_volatility": 0.016511461657287042,
+      "annualized_volatility": 0.2621113279641595,
+      "volatility_percentile": 50.0,
+      "data_points": 4
+    },
+    "reasoning": {
+      "portfolio_value": 1000.0,
+      "current_position_value": 0.0,
+      "base_position_limit_pct": 0.18878886720358407,
+      "position_limit": 188.78886720358406,
+      "remaining_limit": 188.78886720358406,
+      "available_cash": 1000.0,
+      "risk_adjustment": "Volatility-based limit: 18.9% (vs 20% baseline)"
+    }
+  },
+  "MSFT": {
+    "remaining_position_limit": 197.10682442281745,
+    "current_price": 374.69,
+    "volatility_metrics": {
+      "daily_volatility": 0.011271641129152302,
+      "annualized_volatility": 0.1789317557718256,
+      "volatility_percentile": 50.0,
+      "data_points": 4
+    },
+    "reasoning": {
+      "portfolio_value": 1000.0,
+      "current_position_value": 0.0,
+      "base_position_limit_pct": 0.19710682442281746,
+      "position_limit": 197.10682442281745,
+      "remaining_limit": 197.10682442281745,
+      "available_cash": 1000.0,
+      "risk_adjustment": "Volatility-based limit: 19.7% (vs 20% baseline)"
+    }
+  },
+  "TSLA": {
+    "remaining_position_limit": 144.23234759502927,
+    "current_price": 240.45,
+    "volatility_metrics": {
+      "daily_volatility": 0.022531503153369978,
+      "annualized_volatility": 0.35767652404970746,
+      "volatility_percentile": 50.0,
+      "data_points": 4
+    },
+    "reasoning": {
+      "portfolio_value": 1000.0,
+      "current_position_value": 0.0,
+      "base_position_limit_pct": 0.14423234759502926,
+      "position_limit": 144.23234759502927,
+      "remaining_limit": 144.23234759502927,
+      "available_cash": 1000.0,
+      "risk_adjustment": "Volatility-based limit: 14.4% (vs 20% baseline)"
+    }
+  },
+  "NVDA": {
+    "remaining_position_limit": 100.0,
+    "current_price": 52.25,
+    "volatility_metrics": {
+      "daily_volatility": 0.03229207210941033,
+      "annualized_volatility": 0.5126207527227882,
+      "volatility_percentile": 50.0,
+      "data_points": 4
+    },
+    "reasoning": {
+      "portfolio_value": 1000.0,
+      "current_position_value": 0.0,
+      "base_position_limit_pct": 0.1,
+      "position_limit": 100.0,
+      "remaining_limit": 100.0,
+      "available_cash": 1000.0,
+      "risk_adjustment": "Volatility-based limit: 10.0% (vs 20% baseline)"
+    }
+  }
+}
+2025-08-19 14:56:24,505 [INFO] \U0001f4e4 Prompt sent to DeepSeek:
+[
+  {
+    "role": "system",
+    "content": "You are a portfolio manager making final trading decisions based on multiple tickers.\n\n              IMPORTANT: You are managing an existing portfolio with current positions. The portfolio_positions shows:\n              - \"long\": number of shares currently held long\n              - \"short\": number of shares currently held short\n              - \"long_cost_basis\": average price paid for long shares\n              - \"short_cost_basis\": average price received for short shares\n              \n              Trading Rules:\n              - For long positions:\n                * Only buy if you have available cash\n                * Only sell if you currently hold long shares of that ticker\n                * Sell quantity must be \u2264 current long position shares\n                * Buy quantity must be \u2264 max_shares for that ticker\n              \n              - For short positions:\n                * Only short if you have available margin (position value \u00d7 margin requirement)\n                * Only cover if you currently have short shares of that ticker\n                * Cover quantity must be \u2264 current short position shares\n                * Short quantity must respect margin requirements\n              \n              - The max_shares values are pre-calculated to respect position limits\n              - Consider both long and short opportunities based on signals\n              - Maintain appropriate risk management with both long and short exposure\n\n              Available Actions:\n              - \"buy\": Open or add to long position\n              - \"sell\": Close or reduce long position (only if you currently hold long shares)\n              - \"short\": Open or add to short position\n              - \"cover\": Close or reduce short position (only if you currently hold short shares)\n              - \"hold\": Maintain current position without any changes (quantity should be 0 for hold)\n\n              Inputs:\n              - signals_by_ticker: dictionary of ticker \u2192 signals\n              - max_shares: maximum shares allowed per ticker\n              - portfolio_cash: current cash in portfolio\n              - portfolio_positions: current positions (both long and short)\n              - current_prices: current prices for each ticker\n              - margin_requirement: current margin requirement for short positions (e.g., 0.5 means 50%)\n              - total_margin_used: total margin currently in use\n              "
+  },
+  {
+    "role": "user",
+    "content": "Based on the team's analysis, make your trading decisions for each ticker.\n\n              Here are the signals by ticker:\n              {\n  \"AAPL\": {\n    \"ben_graham\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 65.0\n    },\n    \"charlie_munger\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 65.0\n    },\n    \"peter_lynch\": {\n      \"signal\": \"bullish\",\n      \"confidence\": 75.0\n    },\n    \"warren_buffett\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 45.0\n    },\n    \"fundamentals\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 25\n    },\n    \"sentiment\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 62.9\n    },\n    \"technicals\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 0\n    },\n    \"valuation\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 85\n    }\n  },\n  \"MSFT\": {\n    \"ben_graham\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 45.0\n    },\n    \"charlie_munger\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 45.0\n    },\n    \"peter_lynch\": {\n      \"signal\": \"bullish\",\n      \"confidence\": 85.0\n    },\n    \"warren_buffett\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 25.0\n    },\n    \"fundamentals\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 50\n    },\n    \"sentiment\": {\n      \"signal\": \"bullish\",\n      \"confidence\": 75.3\n    },\n    \"technicals\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 0\n    },\n    \"valuation\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 85\n    }\n  },\n  \"TSLA\": {\n    \"ben_graham\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 85.0\n    },\n    \"charlie_munger\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 85.0\n    },\n    \"peter_lynch\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 55.0\n    },\n    \"warren_buffett\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 15.0\n    },\n    \"fundamentals\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 25\n    },\n    \"sentiment\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 88.5\n    },\n    \"technicals\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 0\n    },\n    \"valuation\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 85\n    }\n  },\n  \"NVDA\": {\n    \"ben_graham\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 45.0\n    },\n    \"charlie_munger\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 45.0\n    },\n    \"peter_lynch\": {\n      \"signal\": \"bullish\",\n      \"confidence\": 75.0\n    },\n    \"warren_buffett\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 15.0\n    },\n    \"fundamentals\": {\n      \"signal\": \"bullish\",\n      \"confidence\": 75\n    },\n    \"sentiment\": {\n      \"signal\": \"bearish\",\n      \"confidence\": 51.1\n    },\n    \"technicals\": {\n      \"signal\": \"neutral\",\n      \"confidence\": 0\n    },\n    \"valuation\": {\n      \"signal\": \"bullish\",\n      \"confidence\": 69\n    }\n  }\n}\n\n              Current Prices:\n              {\n  \"AAPL\": 185.56,\n  \"MSFT\": 374.69,\n  \"TSLA\": 240.45,\n  \"NVDA\": 52.25\n}\n\n              Maximum Shares Allowed For Purchases:\n              {\n  \"AAPL\": 1,\n  \"MSFT\": 0,\n  \"TSLA\": 0,\n  \"NVDA\": 1\n}\n\n              Portfolio Cash: 1000.00\n              Current Positions: {\n  \"AAPL\": {\n    \"long\": 0,\n    \"short\": 0,\n    \"long_cost_basis\": 0.0,\n    \"short_cost_basis\": 0.0\n  },\n  \"MSFT\": {\n    \"long\": 0,\n    \"short\": 0,\n    \"long_cost_basis\": 0.0,\n    \"short_cost_basis\": 0.0\n  },\n  \"NVDA\": {\n    \"long\": 0,\n    \"short\": 0,\n    \"long_cost_basis\": 0.0,\n    \"short_cost_basis\": 0.0\n  },\n  \"TSLA\": {\n    \"long\": 0,\n    \"short\": 0,\n    \"long_cost_basis\": 0.0,\n    \"short_cost_basis\": 0.0\n  }\n}\n              Current Margin Requirement: 0.50\n              Total Margin Used: 0.00\n\n              IMPORTANT DECISION RULES:\n              - If you currently hold LONG shares of a ticker (long > 0), you can:\n                * HOLD: Keep your current position (quantity = 0)\n                * SELL: Reduce/close your long position (quantity = shares to sell)\n                * BUY: Add to your long position (quantity = additional shares to buy)\n                \n              - If you currently hold SHORT shares of a ticker (short > 0), you can:\n                * HOLD: Keep your current position (quantity = 0)\n                * COVER: Reduce/close your short position (quantity = shares to cover)\n                * SHORT: Add to your short position (quantity = additional shares to short)\n                \n              - If you currently hold NO shares of a ticker (long = 0, short = 0), you can:\n                * HOLD: Stay out of the position (quantity = 0)\n                * BUY: Open a new long position (quantity = shares to buy)\n                * SHORT: Open a new short position (quantity = shares to short)\n\n              Output strictly in JSON with the following structure:\n              {\n                \"decisions\": {\n                  \"TICKER1\": {\n                    \"action\": \"buy/sell/short/cover/hold\",\n                    \"quantity\": integer,\n                    \"confidence\": float between 0 and 100,\n                    \"reasoning\": \"string explaining your decision considering current position\"\n                  },\n                  \"TICKER2\": {\n                    ...\n                  },\n                  ...\n                }\n              }\n              "
+  }
+]
+2025-08-19 14:56:43,727 [INFO] \U0001f4e5 PortfolioManagerOutput received:
+{
+  "decisions": {
+    "AAPL": {
+      "action": "hold",
+      "quantity": 0,
+      "confidence": 60.0,
+      "reasoning": "Mixed signals with bearish bias (Ben Graham, sentiment, valuation) but bullish from Peter Lynch. Maximum 1 share allowed but current cash of $1000 could only buy 5 shares at $185.56, however mixed signals suggest caution. No current position, so holding neutral."
+    },
+    "MSFT": {
+      "action": "hold",
+      "quantity": 0,
+      "confidence": 55.0,
+      "reasoning": "Mixed signals with bearish bias (Warren Buffett, fundamentals, valuation) but bullish from Peter Lynch and sentiment. Maximum 0 shares allowed for purchases, so cannot initiate any position. No current position, holding neutral."
+    },
+    "TSLA": {
+      "action": "hold",
+      "quantity": 0,
+      "confidence": 70.0,
+      "reasoning": "Strong bearish signals from Ben Graham, Charlie Munger, sentiment, and valuation. However, maximum 0 shares allowed for shorting, so cannot initiate short position despite bearish signals. No current position, holding neutral."
+    },
+    "NVDA": {
+      "action": "buy",
+      "quantity": 1,
+      "confidence": 65.0,
+      "reasoning": "Generally bullish signals (Peter Lynch bullish 75%, fundamentals bullish 75%, valuation bullish 69%) with some bearish sentiment. Maximum 1 share allowed, current cash sufficient for 1 share at $52.25. No current position, initiating small long position based on bullish fundamentals and valuation."
+    }
+  }
+}

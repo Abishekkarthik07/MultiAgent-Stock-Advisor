@@ -22,7 +22,7 @@ def preload_cache(tickers):
     print("✅ Cache preloaded.")
 
 
-tickers = ["AAPL", "MSFT"]
+tickers = ["AAPL", "MSFT", "TSLA", "NVDA"]
 preload_cache(tickers)
 
 start_date = datetime(2024, 1, 1)
@@ -52,8 +52,10 @@ print(f"Initial portfolio value: ${initial_value:.2f}")
 
 for week in range(weeks):
     # Set simulation date range for this week
-    sim_start = (start_date + timedelta(weeks=week)).strftime("%Y-%m-%d")
-    sim_end = (start_date + timedelta(weeks=week + 1)).strftime("%Y-%m-%d")
+    sim_start_dt = start_date + timedelta(weeks=week)
+    sim_end_dt = start_date + timedelta(weeks=week + 1)
+    sim_start = sim_start_dt.strftime("%Y-%m-%d")
+    sim_end = sim_end_dt.strftime("%Y-%m-%d")
 
     # Run portfolio manager
     agent = PortfolioManager(start_date=sim_start, end_date=sim_end, tickers=tickers)
@@ -62,7 +64,7 @@ for week in range(weeks):
     # Get latest prices for tickers at sim_end
     prices = {}
     for ticker in tickers:
-        one_month_before = (sim_end - timedelta(days=30)).strftime("%Y-%m-%d")
+        one_month_before = (sim_end_dt - timedelta(days=30)).strftime("%Y-%m-%d")
         prices_list = get_prices(ticker, one_month_before, sim_end)
         if prices_list:
             prices[ticker] = prices_list[-1].close
@@ -112,7 +114,7 @@ with open(portfolio_path, "r") as f:
 
 final_prices = {}
 for ticker in tickers:
-    one_month_before = (sim_end - timedelta(days=30)).strftime("%Y-%m-%d")
+    one_month_before = (sim_end_dt - timedelta(days=30)).strftime("%Y-%m-%d")
     prices_list = get_prices(ticker, one_month_before, sim_end)
     if prices_list:
         final_prices[ticker] = prices_list[-1].close

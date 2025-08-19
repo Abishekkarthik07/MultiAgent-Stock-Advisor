@@ -1,31 +1,31 @@
 {
-  "cash": 10186077.03,
+  "cash": 1146520.5,
   "margin_requirement": 0.5,
   "margin_used": 0.0,
   "positions": {
     "AAPL": {
-      "long": 20,
-      "short": 30,
-      "long_cost_basis": 175.0,
-      "short_cost_basis": 0.0
+      "long": 0,
+      "short": 500,
+      "long_cost_basis": 0.0,
+      "short_cost_basis": 191.73
     },
     "MSFT": {
       "long": 0,
       "short": 0,
       "long_cost_basis": 374.69,
-      "short_cost_basis": 320.0
+      "short_cost_basis": 0.0
     },
     "NVDA": {
-      "long": 0,
+      "long": 750,
       "short": 0,
-      "long_cost_basis": 374.69,
-      "short_cost_basis": 320.0
+      "long_cost_basis": 54.71,
+      "short_cost_basis": 0.0
     },
     "TSLA": {
       "long": 0,
-      "short": 0,
-      "long_cost_basis": 374.69,
-      "short_cost_basis": 320.0
+      "short": 400,
+      "long_cost_basis": 0.0,
+      "short_cost_basis": 190.93
     }
   }
 }
