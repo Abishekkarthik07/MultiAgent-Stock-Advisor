@@ -210,21 +210,22 @@ test/
   - [src/agents/non_ai_agents/sentiment.py](src/agents/non_ai_agents/sentiment.py)
   - Evaluates news sentiment and market mood.
 
-- **RiskManagementAgent:**
+### RiskManagementAgent
 
-  - [src/agents/risk_manager.py](src/agents/risk_manager.py)
-  - Calculates position limits and risk exposure.
+- [src/agents/risk_manager.py](src/agents/risk_manager.py)
+- Calculates position limits and risk exposure.
 
-- **PortfolioManager:**
-  - [src/agents/portfolio_manager.py](src/agents/portfolio_manager.py)
-  - Aggregates all agent outputs and makes final trading decisions.
+### PortfolioManager
+
+- [src/agents/portfolio_manager.py](src/agents/portfolio_manager.py)
+- Aggregates all agent outputs and makes final trading decisions.
 
 ---
 
 ## References
 
 The logic and methodology are grounded in the investment philosophies of the agents, with supporting articles and papers listed in [`references.txt`](references.txt).  
-See [`src/data/explained-portfolio.md`](src/data/explained-portfolio.md) for explanations of portfolio concepts.
+See [`src/data/explained-portfolio.md`](src/data/explained-portfolio.md) for explanations of fields stored in portfolio.json and their concepts.
 
 ---
 
@@ -246,13 +247,13 @@ See [`src/data/explained-portfolio.md`](src/data/explained-portfolio.md) for exp
 
 ## License
 
-This project is for educational and research purposes.  
-See LICENSE file for details.
+This project is for educational and research purposes.
 
 ---
 
 ## Acknowledgements
 
+- Inspired by [AI Hedge Fund](https://github.com/virattt/ai-hedge-fund).
 - Inspired by the investment philosophies of Warren Buffett, Charlie Munger, Peter Lynch, and Ben Graham.
 - Uses [LangChain](https://github.com/langchain-ai/langchain) for LLM integration.
 - See [`references.txt`](references.txt) for full bibliography.
