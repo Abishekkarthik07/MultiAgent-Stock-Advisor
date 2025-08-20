@@ -36,7 +36,10 @@ logger = logging.getLogger(__name__)
 
 class PortfolioManager:
 
-    def __init__(self, start_date, end_date, tickers):
+    def __init__(
+        self, start_date, end_date, tickers, portfolioFileName="portfolio.json"
+    ):
+        self.portfolioFileName = portfolioFileName
         self.portfolio = self.load_portfolio()
         self.analyst_signals = self.load_analyst_signals(start_date, end_date, tickers)
         self.start_date = start_date
@@ -45,7 +48,7 @@ class PortfolioManager:
 
     def load_portfolio(self):
         portfolio_path = os.path.join(
-            os.path.dirname(__file__), "..", "data", "portfolio.json"
+            os.path.dirname(__file__), "..", "data", self.portfolioFileName
         )
         with open(portfolio_path, "r") as f:
             return json.load(f)
@@ -66,7 +69,14 @@ class PortfolioManager:
 
         for name, AgentClass in agents:
             try:
-                agent = AgentClass(end_date=end_date, start_date=start_date)
+                if name == "risk":
+                    agent = AgentClass(
+                        start_date=start_date,
+                        end_date=end_date,
+                        portfolioFileName=self.portfolioFileName,
+                    )
+                else:
+                    agent = AgentClass(end_date=end_date, start_date=start_date)
                 output = agent.analyze(tickers)
                 analyst_signals[name] = output
                 logger.info(

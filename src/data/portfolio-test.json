@@ -1,0 +1,31 @@
+{
+  "cash": 1000000,
+  "margin_requirement": 0.5,
+  "margin_used": 0,
+  "positions": {
+    "AAPL": {
+      "long_qty": 0,
+      "short_qty": 0,
+      "long_cost_basis": 0,
+      "short_cost_basis": 0
+    },
+    "MSFT": {
+      "long_qty": 0,
+      "short_qty": 0,
+      "long_cost_basis": 0,
+      "short_cost_basis": 0
+    },
+    "TSLA": {
+      "long_qty": 0,
+      "short_qty": 0,
+      "long_cost_basis": 0,
+      "short_cost_basis": 0
+    },
+    "NVDA": {
+      "long_qty": 0,
+      "short_qty": 0,
+      "long_cost_basis": 0,
+      "short_cost_basis": 0
+    }
+  }
+}

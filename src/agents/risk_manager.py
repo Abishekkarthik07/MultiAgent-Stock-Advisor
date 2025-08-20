@@ -8,14 +8,15 @@ import pandas as pd
 class RiskManagementAgent:
     """Risk Management Agent that calculates position limits based on volatility-adjusted risk factors."""
 
-    def __init__(self, start_date, end_date):
+    def __init__(self, start_date, end_date, portfolioFileName="portfolio.json"):
         self.portfolio = self.load_portfolio()
         self.start_date = start_date
         self.end_date = end_date
+        self.portfolioFileName = portfolioFileName
 
     def load_portfolio(self):
         portfolio_path = os.path.join(
-            os.path.dirname(__file__), "..", "data", "portfolio.json"
+            os.path.dirname(__file__), "..", "data", self.portfolioFileName
         )
         with open(portfolio_path, "r") as f:
             return json.load(f)

@@ -1,5 +1,5 @@
 {
-  "cash": 1146520.5,
+  "cash": 1145107.5,
   "margin_requirement": 0.5,
   "margin_used": 0.0,
   "positions": {
@@ -7,13 +7,13 @@
       "long": 0,
       "short": 500,
       "long_cost_basis": 0.0,
-      "short_cost_basis": 191.73
+      "short_cost_basis": 187.68
     },
     "MSFT": {
       "long": 0,
       "short": 0,
       "long_cost_basis": 374.69,
-      "short_cost_basis": 0.0
+      "short_cost_basis": 374.69
     },
     "NVDA": {
       "long": 750,
